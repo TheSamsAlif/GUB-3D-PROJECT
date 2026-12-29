@@ -361,9 +361,9 @@ function buildPeople() {
   scene.add(im);
   movePeople(0);
 }
+const M4 = new T.Matrix4(), Q = new T.Quaternion(), UP = new T.Vector3(0, 1, 0), ONE = new T.Vector3(1, 1, 1);
 buildPeople();
 
-const M4 = new T.Matrix4(), Q = new T.Quaternion(), UP = new T.Vector3(0, 1, 0), ONE = new T.Vector3(1, 1, 1);
 function movePeople(dt) {
   crowd.list.forEach((o, i) => {
     let x, y, z = 0, r;
