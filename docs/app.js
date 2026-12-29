@@ -19,16 +19,17 @@ const TIMES = {
 };
 
 const VIEWS = {
-  field:   { name: 'Main field',    from: [-70, 122, 20], to: [4, 12, 12] },
-  sky:     { name: 'From the air',  from: [-138, 155, 92], to: [24, 18, 8] },
-  shaheed: { name: 'Shaheed Minar', from: [-58, 26, 4.2], to: [-42, 22, 2.8], near: 6, keep: true },
-  sign:    { name: 'GUB sign',      from: [-74, 48, 26], to: [-18, 4, 24] },
-  wingJ:   { name: 'Brick wing J/L',from: [46, 13, 4.2], to: [88, 12, 5.2], keep: true },
-  steps:   { name: 'Marble steps',  from: [28, 12, 5.5], to: [72, 12, 4.8], keep: true },
-  garden:  { name: 'Garden plaza',  from: [22, 62, 12], to: [44, 42, 2.2], near: 6 },
-  busyard: { name: 'Bus yard',      from: [-98, -20, 24], to: [-42, -52, 2.5] },
-  topiary: { name: 'Topiary GUB',   from: [-27, 62, 5.5], to: [-26, 48, 0.8], near: 5 },
-  gate:    { name: 'Main gate',     from: [-76, 178, 16], to: [-76, 118, 4.5] },
+  field:   { name: 'Main field',     from: [-70, 122, 20], to: [4, 12, 12] },
+  sky:     { name: 'From the air',   from: [-138, 155, 92], to: [24, 18, 8] },
+  shaheed: { name: 'Shaheed Minar',  from: [-58, 26, 4.2], to: [-42, 22, 2.8], near: 6, keep: true },
+  sign:    { name: 'GUB sign',       from: [-74, 48, 26], to: [-18, 4, 24] },
+  cafe:    { name: 'Library & Cafe', from: [26, -42, 9.5], to: [64, -31, 4.2], near: 6 },
+  wingJ:   { name: 'Brick wing J/L', from: [46, 13, 4.2], to: [88, 12, 5.2], keep: true },
+  steps:   { name: 'Marble steps',   from: [28, 12, 5.5], to: [72, 12, 4.8], keep: true },
+  garden:  { name: 'Garden plaza',   from: [22, 62, 12], to: [44, 42, 2.2], near: 6 },
+  busyard: { name: 'Bus yard',       from: [-98, -20, 24], to: [-42, -52, 2.5] },
+  topiary: { name: 'Topiary GUB',    from: [-27, 62, 5.5], to: [-26, 48, 0.8], near: 5 },
+  gate:    { name: 'Main gate',      from: [-76, 178, 16], to: [-76, 118, 4.5] },
 };
 
 const NAMES = [
@@ -39,6 +40,8 @@ const NAMES = [
   ['Building J', 74, 28, 13],
   ['Building L', 74, -4, 13],
   ['Building G', 100, 12, 14],
+  ['Central Library', 74, -32, 12.5],
+  ['Cafeteria', 49, -32, 6],
   ['Marble Steps', 50, 12, 5],
   ['Garden Plaza', 42, 42, 6],
   ['GUB Bus Yard', -42, -52, 6],
@@ -75,9 +78,10 @@ Object.assign(orbit, {
   zoomSpeed: 0.9, rotateSpeed: 0.55, screenSpacePanning: false,
 });
 
-const sharpest = Math.min(devicePixelRatio, 2);
+const tablet = !phone && innerWidth <= 1100;
+const sharpest = Math.min(devicePixelRatio, phone ? 1.5 : 1.85);
 const softest = Math.min(devicePixelRatio, 0.65);
-let ratio = Math.min(sharpest, phone ? 1.5 : 1.25);
+let ratio = Math.min(sharpest, phone ? 1.35 : tablet ? 1.35 : 1.25);
 
 const U = { night: { value: 0 }, time: { value: 0 } };
 
@@ -126,7 +130,7 @@ const envs = {};
 const sun = new T.DirectionalLight();
 scene.add(sun, sun.target);
 sun.castShadow = true;
-sun.shadow.mapSize.setScalar(phone ? 2048 : 4096);
+sun.shadow.mapSize.setScalar(innerWidth < 640 ? 1024 : innerWidth >= 1440 ? 4096 : 2048);
 sun.shadow.bias = -0.0004;
 sun.shadow.normalBias = 0.12;
 sun.shadow.radius = 2;
@@ -370,10 +374,11 @@ function buildVehicles() {
 }
 buildVehicles();
 
-// ---------------------------------------------------------------- walking students on campus
-const M4 = new T.Matrix4(), Q = new T.Quaternion(), UP = new T.Vector3(0, 1, 0), ONE = new T.Vector3(1, 1, 1);
-const crowd = { list: [], mesh: null };
-function buildPeople() {
+// ---------------------------------------------------------------- realistic campus students (no clipping through Shaheed Minar!)
+const M4 = new T.Matrix4(), Q = new T.Quaternion(), UP = new T.Vector3(0, 1, 0), SC = new T.Vector3(1, 1, 1);
+const crowd = { list: [], meshes: [] };
+
+function makeStudentGeometry(withBackpack) {
   const col = (g, c) => {
     const n = g.attributes.position.count, a = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) a.set(c, i * 3);
@@ -381,84 +386,162 @@ function buildPeople() {
     g.deleteAttribute('uv');
     return g;
   };
-  const leg = (z) => col(new T.CapsuleGeometry(0.085, 0.62, 2, 6).translate(0, 0.42, z), [0.09, 0.10, 0.15]);
-  const geo = mergeGeometries([
-    leg(0.1), leg(-0.1),
-    col(new T.CapsuleGeometry(0.19, 0.42, 2, 8).scale(0.78, 1, 1.1).translate(0, 1.12, 0), [1, 1, 1]),
-    col(new T.CapsuleGeometry(0.06, 0.48, 2, 5).translate(0, 1.08, 0.27), [0.9, 0.9, 0.9]),
-    col(new T.CapsuleGeometry(0.06, 0.48, 2, 5).translate(0, 1.08, -0.27), [0.9, 0.9, 0.9]),
-    col(new T.SphereGeometry(0.125, 8, 6).translate(0.01, 1.62, 0), [0.42, 0.26, 0.17]),
-    col(new T.SphereGeometry(0.138, 8, 6).scale(1, 0.85, 1).translate(-0.025, 1.67, 0), [0.03, 0.025, 0.025]),
-  ]);
-  const mat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
+  const skin = [0.56, 0.37, 0.25];
+  const hair = [0.06, 0.05, 0.05];
+  const pants = [0.13, 0.16, 0.22];
+  const shoe = [0.16, 0.16, 0.18];
+  const sole = [0.85, 0.85, 0.83];
+  const parts = [
+    // Sneakers grounded cleanly at y = 0
+    col(new T.BoxGeometry(0.24, 0.055, 0.105).translate(0.03, 0.028, 0.095), sole),
+    col(new T.BoxGeometry(0.21, 0.06, 0.10).translate(0.02, 0.08, 0.095), shoe),
+    col(new T.BoxGeometry(0.24, 0.055, 0.105).translate(0.03, 0.028, -0.095), sole),
+    col(new T.BoxGeometry(0.21, 0.06, 0.10).translate(0.02, 0.08, -0.095), shoe),
+    // Tapered calves + thighs (realistic jeans/trousers proportions)
+    col(new T.CylinderGeometry(0.062, 0.048, 0.40, 7).translate(0, 0.30, 0.095), pants),
+    col(new T.CylinderGeometry(0.078, 0.062, 0.40, 7).translate(0, 0.68, 0.095), pants),
+    col(new T.CylinderGeometry(0.062, 0.048, 0.40, 7).translate(0, 0.30, -0.095), pants),
+    col(new T.CylinderGeometry(0.078, 0.062, 0.40, 7).translate(0, 0.68, -0.095), pants),
+    // Pelvis / waist hip block
+    col(new T.BoxGeometry(0.18, 0.14, 0.30).translate(0, 0.90, 0), pants),
+    // Tapered torso (shirt/top — tinted by instanceColor)
+    col(new T.CylinderGeometry(0.175, 0.135, 0.48, 8).scale(0.68, 1, 1.08).translate(0, 1.20, 0), [1, 1, 1]),
+    // Shoulders rounded cap
+    col(new T.SphereGeometry(0.17, 8, 6).scale(0.65, 0.48, 1.15).translate(0, 1.41, 0), [1, 1, 1]),
+    // Upper + lower arms & hands (slight natural elbow angle)
+    col(new T.CylinderGeometry(0.048, 0.04, 0.28, 6).rotateX(-0.08).translate(0.01, 1.24, 0.23), [0.94, 0.94, 0.94]),
+    col(new T.CylinderGeometry(0.04, 0.032, 0.26, 6).rotateZ(0.12).translate(0.04, 0.99, 0.24), skin),
+    col(new T.SphereGeometry(0.036, 6, 5).translate(0.06, 0.85, 0.24), skin),
+    col(new T.CylinderGeometry(0.048, 0.04, 0.28, 6).rotateX(0.08).translate(0.01, 1.24, -0.23), [0.94, 0.94, 0.94]),
+    col(new T.CylinderGeometry(0.04, 0.032, 0.26, 6).rotateZ(0.12).translate(0.04, 0.99, -0.24), skin),
+    col(new T.SphereGeometry(0.036, 6, 5).translate(0.06, 0.85, -0.24), skin),
+    // Neck, proportional head & sculpted hair
+    col(new T.CylinderGeometry(0.048, 0.056, 0.11, 7).translate(0, 1.49, 0), skin),
+    col(new T.SphereGeometry(0.106, 10, 8).scale(1.04, 1.12, 0.96).translate(0.01, 1.63, 0), skin),
+    col(new T.SphereGeometry(0.114, 10, 7).scale(1.05, 0.92, 1.0).translate(-0.018, 1.67, 0), hair),
+  ];
+  if (withBackpack) {
+    parts.push(
+      col(new T.BoxGeometry(0.14, 0.38, 0.25).translate(-0.17, 1.21, 0), [0.18, 0.22, 0.26]),
+      col(new T.BoxGeometry(0.05, 0.24, 0.20).translate(-0.24, 1.17, 0), [0.12, 0.16, 0.20]),
+    );
+  }
+  return mergeGeometries(parts);
+}
+
+function buildPeople() {
+  const mat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0.02 });
   mat.onBeforeCompile = (s) => {
     s.uniforms.uTime = U.time;
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nuniform float uTime; attribute float gait;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         if (gait > 0.) {
-          float side = sign(position.z), a = sin(uTime * 6. * gait + instanceMatrix[3].y * 3. + gait * 90.) * .5;
-          if (position.y < .84 && abs(position.z) < .24) { float k = (.84 - position.y); transformed.x += side * a * k; transformed.y += abs(a) * k * .2; }
-          if (abs(position.z) > .2 && position.y > .7) transformed.x -= side * a * (1.4 - position.y) * .7;
+          float ph = uTime * 5.8 * gait + instanceMatrix[3].x * .7 + instanceMatrix[3].z * .5 + gait * 60.;
+          float side = sign(position.z);
+          float stride = sin(ph) * .48;
+          // Natural leg swing (kept grounded)
+          if (position.y < .88 && abs(position.z) < .16 && abs(position.z) > .02) {
+            float k = (.88 - position.y);
+            transformed.x += side * stride * k * .92;
+            transformed.y += max(0., sin(ph * sign(position.z)) * .08 * k);
+          }
+          // Opposite-phase arm swing
+          if (abs(position.z) > .19 && position.y > .80 && position.y < 1.38) {
+            transformed.x -= side * stride * (1.38 - position.y) * .78;
+          }
+          // Subtle realistic torso/head vertical bob
+          transformed.y += abs(sin(ph)) * .022;
         }`);
   };
 
-  let r = 13;
+  let r = 17;
   const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
-  const add = (o) => crowd.list.push({ s: rnd(), ...o });
+  const add = (o) => crowd.list.push({ s: rnd(), pack: o.v > 0 && rnd() > 0.35, h: 0.93 + rnd() * 0.14, w: 0.92 + rnd() * 0.14, ...o });
+
+  // Clean, realistic walkways — NEVER passing through Shaheed Minar (-43.5, 22), Topiary GUB, or any building!
   const paths = [
-    [[-46, 34], [52, 34]],
-    [[-56, -15], [-56, 85]],
-    [[34, 12], [62, 12]],
-    [[58, 12], [86, 12]],
-    [[-42, 42], [-42, 12]],
+    [[-52, 34], [52, 34]],     // Main horizontal front promenade (north of Shaheed Minar)
+    [[-56, -18], [-56, 86]],   // West tree-lined avenue (12m clear west of Shaheed Minar!)
+    [[-52, -22], [-52, 11]],   // South-west side path stopping safely before Shaheed Minar
+    [[10, -24], [46, -24]],    // Promenade to Central Library & Cafeteria terrace
+    [[34, 12], [58, 12]],      // Courtyard leading up to Grand Marble Steps
+    [[58, 12], [86, 12]],      // Upper marble terrace between Building J & L
+    [[-34, 34], [34, 34]],     // Extra lively flow right in front of Main Building A
   ];
   for (let i = 0; i < 42; i++) {
     const p = paths[i % paths.length];
-    add({ p, off: (rnd() - 0.5) * 2.2, dir: rnd() < 0.5 ? 1 : -1, v: 0.9 + rnd() * 0.55 });
-  }
-  const group = (x, y, z, n, sp) => {
-    for (let i = 0; i < n; i++) add({ at: [x + (rnd() - 0.5) * sp, y + (rnd() - 0.5) * sp, z], v: 0, a: rnd() * 6.28 });
-  };
-  group(-22, 64, 0, 6, 4.2); group(8, 56, 0, 5, 3.8); group(44, 12, 0.2, 6, 5.5); group(72, 12, 1.92, 6, 6); group(42, 40, 0.2, 4, 4.5);
-  for (let i = 0; i < 12; i++) {
-    add({ c: [-2 + (rnd() - 0.5) * 32, 82 + (rnd() - 0.5) * 22], rad: 3 + rnd() * 5, v: 2.1 + rnd() * 1.4, dir: rnd() < 0.5 ? 1 : -1, shirt: i % 2 ? '#0b8c5e' : '#f2d04e' });
+    add({ p, off: (rnd() - 0.5) * 2.0, dir: rnd() < 0.5 ? 1 : -1, v: 0.85 + rnd() * 0.48 });
   }
 
-  const im = crowd.mesh = new T.InstancedMesh(geo, mat, crowd.list.length);
-  const shirts = ['#d8d4cc', '#22304a', '#7a1f1a', '#0c7c54', '#c7a23a', '#8fb1cc', '#2a2a2c', '#b9527a', '#e6e2da', '#5b4a7a'];
-  const g = new Float32Array(crowd.list.length);
-  crowd.list.forEach((o, i) => {
-    im.setColorAt(i, new T.Color(o.shirt ?? shirts[Math.floor(rnd() * shirts.length)]));
-    g[i] = o.v ? Math.max(0.8, o.v * 0.8) : 0;
-  });
-  geo.setAttribute('gait', new T.InstancedBufferAttribute(g, 1));
-  im.frustumCulled = false;
-  scene.add(im);
+  // Natural social circles where students face inward chatting (lawn, café terrace, marble steps!)
+  const circleGroup = (cx, cy, z, n, rad) => {
+    for (let i = 0; i < n; i++) {
+      const ang = (i / n) * Math.PI * 2 + (rnd() - 0.5) * 0.35;
+      const rr = rad * (0.8 + rnd() * 0.35);
+      const px = cx + Math.cos(ang) * rr, py = cy + Math.sin(ang) * rr;
+      add({ at: [px, py, z], v: 0, a: Math.atan2(cy - py, cx - px) }); // face inward!
+    }
+  };
+  circleGroup(-18, 66, 0, 5, 2.2);
+  circleGroup(12, 58, 0, 5, 2.0);
+  circleGroup(46, -35, 0.16, 3, 1.85);  // Cafeteria table 1
+  circleGroup(52, -29, 0.16, 3, 1.85);  // Cafeteria table 2
+  circleGroup(70, 12, 1.92, 5, 2.6);    // Upper Marble Steps landing
+  circleGroup(-49, 22, 0.16, 3, 1.6);   // Respectfully admiring Shaheed Minar from the front side!
+
+  // Football players running on the pitch
+  for (let i = 0; i < 12; i++) {
+    add({ c: [-2 + (rnd() - 0.5) * 32, 82 + (rnd() - 0.5) * 22], rad: 3 + rnd() * 5, v: 2.0 + rnd() * 1.2, dir: rnd() < 0.5 ? 1 : -1, pack: false, shirt: i % 2 ? '#0b8c5e' : '#f2d04e' });
+  }
+
+  const shirts = ['#dde0db', '#24354d', '#7c2420', '#0c7c54', '#c9a13b', '#7fa6c4', '#26292d', '#b85478', '#e6e1d5', '#584776', '#3e6257', '#9c5a3c'];
+  const withPack = [], noPack = [];
+  crowd.list.forEach((o) => (o.pack ? withPack : noPack).push(o));
+  crowd.groups = [
+    { list: withPack, mesh: null, geo: makeStudentGeometry(true) },
+    { list: noPack, mesh: null, geo: makeStudentGeometry(false) },
+  ];
+  for (const grp of crowd.groups) {
+    if (!grp.list.length) continue;
+    const im = grp.mesh = new T.InstancedMesh(grp.geo, mat, grp.list.length);
+    const gAttr = new Float32Array(grp.list.length);
+    grp.list.forEach((o, i) => {
+      im.setColorAt(i, new T.Color(o.shirt ?? shirts[Math.floor(rnd() * shirts.length)]));
+      gAttr[i] = o.v ? Math.max(0.75, o.v * 0.85) : 0;
+    });
+    grp.geo.setAttribute('gait', new T.InstancedBufferAttribute(gAttr, 1));
+    im.frustumCulled = false;
+    scene.add(im);
+  }
   movePeople(0);
 }
 buildPeople();
 
 function movePeople(dt) {
-  crowd.list.forEach((o, i) => {
-    let x, y, z = 0, r;
-    if (o.at) { [x, y, z] = o.at; r = o.a; }
-    else if (o.c) {
-      o.s += o.v * o.dir * dt / o.rad / 6.283;
-      const a = o.s * 6.283;
-      x = o.c[0] + Math.cos(a) * o.rad; y = o.c[1] + Math.sin(a) * o.rad * 0.7; r = a + o.dir * Math.PI / 2;
-    } else {
-      const [a, b] = o.p, L = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      o.s += o.v * o.dir * dt / L;
-      if (o.s > 1) { o.s = 1; o.dir = -1; } if (o.s < 0) { o.s = 0; o.dir = 1; }
-      const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
-      x = a[0] + (b[0] - a[0]) * o.s - uy * o.off; y = a[1] + (b[1] - a[1]) * o.s + ux * o.off;
-      r = Math.atan2(uy, ux) + (o.dir < 0 ? Math.PI : 0);
-    }
-    M4.compose(at(x, y, z), Q.setFromAxisAngle(UP, r), ONE);
-    crowd.mesh.setMatrixAt(i, M4);
-  });
-  crowd.mesh.instanceMatrix.needsUpdate = true;
+  for (const grp of crowd.groups) {
+    if (!grp.mesh) continue;
+    grp.list.forEach((o, i) => {
+      let x, y, z = 0, r;
+      if (o.at) { [x, y, z] = o.at; r = o.a; }
+      else if (o.c) {
+        o.s += o.v * o.dir * dt / o.rad / 6.283;
+        const a = o.s * 6.283;
+        x = o.c[0] + Math.cos(a) * o.rad; y = o.c[1] + Math.sin(a) * o.rad * 0.7; r = a + o.dir * Math.PI / 2;
+      } else {
+        const [a, b] = o.p, L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        o.s += o.v * o.dir * dt / L;
+        if (o.s > 1) { o.s = 1; o.dir = -1; } if (o.s < 0) { o.s = 0; o.dir = 1; }
+        const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+        x = a[0] + (b[0] - a[0]) * o.s - uy * o.off; y = a[1] + (b[1] - a[1]) * o.s + ux * o.off;
+        r = Math.atan2(uy, ux) + (o.dir < 0 ? Math.PI : 0);
+      }
+      SC.set(o.w, o.h, o.w);
+      M4.compose(at(x, y, z), Q.setFromAxisAngle(UP, r), SC);
+      grp.mesh.setMatrixAt(i, M4);
+    });
+    grp.mesh.instanceMatrix.needsUpdate = true;
+  }
 }
 
 // ---------------------------------------------------------------- night halos & light pools
@@ -482,8 +565,10 @@ function addHalos() {
   );
   let i = 0; const d = new T.Object3D();
   const spot = (x, y, s) => { d.position.copy(at(x, y, 0.22)); d.scale.setScalar(s); d.updateMatrix(); pool.setMatrixAt(i++, d.matrix); };
+  put(49, -32, 3.8, 16, 10, '#ffcb80', 0.38);
   for (const [x, y] of campus.lampPositions) spot(x, y, 22);
   for (let x = -38; x <= 38; x += 12.5) spot(x, 22, 14);
+  spot(49, -32, 18);
   pool.count = i; pool.frustumCulled = false; pool.userData.o = 0.36; scene.add(pool); halo.push(pool);
 }
 addHalos();
@@ -528,7 +613,7 @@ const fit = () => (camera.aspect < 0.8 ? 1 + (0.8 - camera.aspect) * 1.25 : 1);
 const lens = () => (walking ? 64 : 42 + Math.max(0, 0.8 - camera.aspect) * 44);
 let flight = null, touring = false, step = 0, walking = false, hold = 0;
 const ease = (t) => t * t * t * (t * (6 * t - 15) + 10);
-const TOUR = ['sky', 'field', 'shaheed', 'sign', 'garden', 'steps', 'wingJ', 'busyard', 'topiary', 'gate'];
+const TOUR = ['sky', 'field', 'shaheed', 'sign', 'cafe', 'garden', 'steps', 'wingJ', 'busyard', 'topiary', 'gate'];
 
 function pose(k) {
   const v = VIEWS[k], to = at(...v.to), from = at(...v.from);

@@ -533,6 +533,47 @@ export function buildCampus(scene, tex, shared) {
   box(0.45, 16, 7.6, 90.8, 12, 0.2, matGlass, false, false);
   box(0.55, 0.2, 7.6, 90.8, 12, 0.2, matFrame, false, false);
 
+  // Red Brick Central Library & Cafeteria Annex (with outdoor shaded café terrace!)
+  addBrickWing(74, -32, 34, 18, 8.8, tex.plaqueLib);
+  // Cafeteria terracotta sign plaque facing the west walkway/terrace
+  const cafePlaque = new T.Mesh(
+    new T.BoxGeometry(0.2, 1.5, 3.2),
+    [new T.MeshStandardMaterial({ map: tex.plaqueCafe }), new T.MeshStandardMaterial({ map: tex.plaqueCafe }), matFrame, matFrame, matFrame, matFrame],
+  );
+  cafePlaque.position.copy(at(56.9, -28.0, 5.2));
+  scene.add(cafePlaque);
+  // Paved outdoor terrace connecting Cafeteria to main courtyard
+  box(26, 26, 0.16, 48, -32, 0, matPaver, false, true);
+  // Steel pergola canopy & warm pendant bulbs
+  for (const px of [43, 55]) for (const py of [-39, -25]) box(0.28, 0.28, 3.4, px, py, 0.16, matFrame);
+  for (let py = -39; py <= -25; py += 2.3) box(12.6, 0.16, 0.22, 49, py, 3.56, matFrame);
+  const cafeLampMat = new T.MeshStandardMaterial({ color: '#fff2cf', emissive: '#ffbf66', emissiveIntensity: 0 });
+  glow.push([cafeLampMat, 3.8, 0]);
+  // 4 round wooden café tables with benches & green/white patio umbrellas
+  const matUmbrellaGreen = new T.MeshStandardMaterial({ color: '#0c7c54', roughness: 0.78, side: T.DoubleSide });
+  const matUmbrellaWhite = new T.MeshStandardMaterial({ color: '#eeece4', roughness: 0.78, side: T.DoubleSide });
+  [[46, -35], [52, -35], [46, -29], [52, -29]].forEach(([tx, ty], i) => {
+    const tTop = new T.Mesh(new T.CylinderGeometry(1.05, 1.05, 0.09, 14), matWood);
+    tTop.position.copy(at(tx, ty, 0.92)); tTop.castShadow = true; scene.add(tTop);
+    const tLeg = new T.Mesh(new T.CylinderGeometry(0.08, 0.12, 0.78, 8), matFrame);
+    tLeg.position.copy(at(tx, ty, 0.54)); scene.add(tLeg);
+    // Small patio umbrella
+    const pole = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 2.3, 6), matFrame);
+    pole.position.copy(at(tx, ty, 1.8)); scene.add(pole);
+    const canopy = new T.Mesh(new T.ConeGeometry(1.75, 0.52, 8), i % 2 === 0 ? matUmbrellaGreen : matUmbrellaWhite);
+    canopy.position.copy(at(tx, ty, 2.95)); canopy.castShadow = true; scene.add(canopy);
+    // Warm pendant glow bulb under pergola
+    const b = new T.Mesh(new T.SphereGeometry(0.14, 8, 8), cafeLampMat);
+    b.position.copy(at(tx, ty, 3.4)); scene.add(b);
+    // Two side benches
+    for (const sgn of [-1, 1]) {
+      const bn = new T.Mesh(new T.BoxGeometry(1.8, 0.16, 0.42), matWood);
+      bn.position.copy(at(tx, ty + sgn * 1.35, 0.56)); bn.castShadow = true; scene.add(bn);
+    }
+  });
+  // Connecting walkway from Main Building south apron to Cafeteria terrace
+  box(32, 10, 0.16, 26, -24, 0, matPaver, false, true);
+
   // Sandy GUB Bus Yard / Transport Depot + utility poles
   box(68, 46, 0.14, -42, -52, 0, matSand, false, true);
   for (let px = -72; px <= -14; px += 19) {
@@ -541,9 +582,9 @@ export function buildCampus(scene, tex, shared) {
     scene.add(up);
   }
 
-  // Under-construction brick expansion wing
-  box(26, 16, 7.5, 92, -46, 0, matBrickWall);
-  for (let x = 80; x <= 104; x += 6) for (let y = -53; y <= -39; y += 7) box(0.32, 0.32, 3.2, x, y, 7.5, matConcreteDark);
+  // Under-construction brick expansion wing (moved east for clean clearance)
+  box(26, 16, 7.5, 112, -46, 0, matBrickWall);
+  for (let x = 100; x <= 124; x += 6) for (let y = -53; y <= -39; y += 7) box(0.32, 0.32, 3.2, x, y, 7.5, matConcreteDark);
 
   // ================================================================ 4. GRAND WHITE MARBLE STEPS
   for (let s = 0; s < 8; s++) {
@@ -738,11 +779,14 @@ export function buildCampus(scene, tex, shared) {
     palmPositions,
     beaconMat,
     obstacles: [
-      [-37, -15, 37, 15],
-      [55, 19.5, 93, 36.5],
-      [55, -12.5, 93, 4.5],
-      [90, -12, 110, 36],
-      [82, 72, 142, 112],
+      [-37, -15, 37, 15],        // Main Building A
+      [-47.2, 15.6, -40.0, 28.4],// Shaheed Minar (never walk through!)
+      [-34.2, 44.8, -17.8, 51.2],// Topiary GUB Hedge Sign
+      [55, 19.5, 93, 36.5],      // Building J
+      [55, -12.5, 93, 4.5],      // Building L
+      [90, -12, 110, 36],        // Building G
+      [56, -41.5, 92, -22.5],    // Central Library & Cafeteria Annex
+      [82, 72, 142, 112],        // Reflecting Pond
     ],
   };
 }
