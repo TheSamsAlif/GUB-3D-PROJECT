@@ -534,19 +534,32 @@ export function buildCampus(scene, tex, shared) {
   box(0.55, 0.2, 7.6, 90.8, 12, 0.2, matFrame, false, false);
 
   // Red Brick Central Library & Cafeteria Annex (with outdoor shaded café terrace!)
-  addBrickWing(74, -32, 34, 18, 8.8, tex.plaqueLib);
-  // Cafeteria terracotta sign plaque facing the west walkway/terrace
+  addBrickWing(74, -32, 34, 18, 8.8, null);
+  // Crisp glass entrance doors & jali screen on the west wall facing the café terrace
+  box(0.32, 6.2, 4.4, 56.95, -31.8, 0.16, matGlass, false, false);
+  box(0.38, 0.18, 4.4, 56.95, -31.8, 0.16, matFrame, false, false);
+  box(0.28, 6.4, 2.4, 56.95, -31.8, 5.2, matJali, false, false);
+  // Cleanly positioned signage plaques (zero corner clipping!)
   const cafePlaque = new T.Mesh(
-    new T.BoxGeometry(0.2, 1.5, 3.2),
+    new T.BoxGeometry(0.22, 1.45, 3.2),
     [new T.MeshStandardMaterial({ map: tex.plaqueCafe }), new T.MeshStandardMaterial({ map: tex.plaqueCafe }), matFrame, matFrame, matFrame, matFrame],
   );
-  cafePlaque.position.copy(at(56.9, -28.0, 5.2));
+  cafePlaque.position.copy(at(56.82, -27.2, 5.8));
   scene.add(cafePlaque);
+  const libPlaque = new T.Mesh(
+    new T.BoxGeometry(0.22, 1.35, 3.5),
+    [new T.MeshStandardMaterial({ map: tex.plaqueLib }), new T.MeshStandardMaterial({ map: tex.plaqueLib }), matFrame, matFrame, matFrame, matFrame],
+  );
+  libPlaque.position.copy(at(56.82, -36.6, 5.8));
+  scene.add(libPlaque);
   // Paved outdoor terrace connecting Cafeteria to main courtyard
   box(26, 26, 0.16, 48, -32, 0, matPaver, false, true);
-  // Steel pergola canopy & warm pendant bulbs
-  for (const px of [43, 55]) for (const py of [-39, -25]) box(0.28, 0.28, 3.4, px, py, 0.16, matFrame);
-  for (let py = -39; py <= -25; py += 2.3) box(12.6, 0.16, 0.22, 49, py, 3.56, matFrame);
+  // Steel pergola canopy (with full perimeter support beams!) & warm pendant bulbs
+  for (const px of [43, 55]) {
+    for (const py of [-39, -25]) box(0.28, 0.28, 3.4, px, py, 0.16, matFrame);
+    box(0.32, 14.4, 0.28, px, -32, 3.42, matFrame); // perimeter beam resting on posts
+  }
+  for (let py = -39; py <= -25; py += 2.3) box(12.6, 0.16, 0.22, 49, py, 3.68, matFrame);
   const cafeLampMat = new T.MeshStandardMaterial({ color: '#fff2cf', emissive: '#ffbf66', emissiveIntensity: 0 });
   glow.push([cafeLampMat, 3.8, 0]);
   // 4 round wooden café tables with benches & green/white patio umbrellas

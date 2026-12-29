@@ -391,7 +391,7 @@ export function createTextures(aniso = 8) {
   const plaqueL = signTex(256, 160, 'Building L', '#007a53', '#ffffff', '700 44px "Hanken Grotesk", Arial, sans-serif');
   const plaqueG = signTex(256, 160, 'Building G', '#007a53', '#ffffff', '700 44px "Hanken Grotesk", Arial, sans-serif');
   const plaqueLib = signTex(384, 160, 'Central Library', '#007a53', '#ffffff', '700 44px "Hanken Grotesk", Arial, sans-serif');
-  const plaqueCafe = signTex(320, 160, 'Cafeteria', '#b53a24', '#ffffff', '700 48px "Hanken Grotesk", Arial, sans-serif');
+  const plaqueCafe = signTex(320, 160, 'Cafeteria', '#007a53', '#ffffff', '700 48px "Hanken Grotesk", Arial, sans-serif');
   const gateBanner = signTex(1024, 140, 'GREEN UNIVERSITY OF BANGLADESH', '#007a53', '#ffffff', '700 48px "Hanken Grotesk", Arial, sans-serif');
 
   // Authentic GUB Bus Side Livery Texture
