@@ -1,5 +1,5 @@
 // Green University of Bangladesh (GUB) permanent campus in 3D.
-// Architecture & shader style inspired by UIU-3D. Plan coords: x east, y north, z up.
+// UIU-3D grade shaders, parallax interior rooms, organic foliage sway, cloth flag, and cinematic camera flights.
 import * as T from 'three';
 import { OrbitControls, mergeGeometries } from 'three';
 import { createTextures } from './textures.js';
@@ -12,23 +12,23 @@ const phone = matchMedia('(pointer: coarse)').matches || innerWidth < 700;
 
 // ---------------------------------------------------------------- times & views
 const TIMES = {
-  morning: { name: 'Morning', az: 122, el: 33, sun: '#fff1d9', power: 3.5, sky: '#4b8fd0', low: '#cfe4ed', ground: '#788962', amb: 1.35, fog: '#cfe4ed', night: 0, exp: 1.0 },
-  day:     { name: 'Afternoon', az: 295, el: 38, sun: '#ffeac8', power: 3.85, sky: '#3d84cc', low: '#d2e5ec', ground: '#7d8a64', amb: 1.3, fog: '#d2e5ec', night: 0, exp: 1.0 },
-  sunset:  { name: 'Sunset', az: 288, el: 10, sun: '#ffa460', power: 3.4, sky: '#5674ad', low: '#f5cbab', ground: '#6d705c', amb: 1.15, fog: '#f5cbab', night: 0.5, exp: 1.0 },
-  night:   { name: 'Night', az: 235, el: 44, sun: '#8fa9dc', power: 0.78, sky: '#09142e', low: '#26395c', ground: '#182422', amb: 1.48, fog: '#26395c', night: 1, exp: 1.18 },
+  morning: { name: 'Morning',   az: 124, el: 34, sun: '#fff0d8', power: 3.6,  sky: '#4d8fd0', low: '#cfe2ee', ground: '#8c8870', amb: 1.35, fog: '#cfe2ee', night: 0,   exp: 1.0 },
+  day:     { name: 'Afternoon', az: 298, el: 36, sun: '#ffe9c4', power: 3.9,  sky: '#3f86cd', low: '#d3e3ec', ground: '#908972', amb: 1.3,  fog: '#d3e3ec', night: 0,   exp: 1.0 },
+  sunset:  { name: 'Sunset',    az: 290, el: 9,  sun: '#ffa564', power: 3.45, sky: '#5a78b0', low: '#f6cdb0', ground: '#83786e', amb: 1.15, fog: '#f6cdb0', night: 0.5, exp: 1.0 },
+  night:   { name: 'Night',     az: 235, el: 42, sun: '#8fa9dc', power: 0.78, sky: '#0a1430', low: '#2a3a60', ground: '#1b2230', amb: 1.5,  fog: '#2a3a60', night: 1,   exp: 1.16 },
 };
 
 const VIEWS = {
-  field:        { name: 'Main field',    from: [-68, 108, 22], to: [4, 6, 12] },
-  sky:          { name: 'From the air',  from: [-138, 155, 92], to: [24, 18, 8] },
-  shaheed:      { name: 'Shaheed Minar', from: [-58, 26, 4.2], to: [-42, 22, 2.8], near: 6, keep: true },
-  sign:         { name: 'GUB sign',      from: [-72, 46, 26], to: [-18, 4, 24] },
-  wingJ:        { name: 'Brick wing J/L',from: [46, 13, 4.2], to: [88, 12, 5.2], keep: true },
-  steps:        { name: 'Marble steps',  from: [28, 12, 5.5], to: [72, 12, 4.8], keep: true },
-  garden:       { name: 'Garden plaza',  from: [22, 62, 12], to: [44, 42, 2.2], near: 6 },
-  busyard:      { name: 'Bus yard',      from: [-98, -22, 24], to: [-42, -54, 2.5] },
-  topiary:      { name: 'Topiary GUB',   from: [-27, 62, 5.5], to: [-26, 48, 0.8], near: 5 },
-  gate:         { name: 'Main gate',     from: [-76, 178, 16], to: [-76, 118, 4.5] },
+  field:   { name: 'Main field',    from: [-70, 122, 20], to: [4, 12, 12] },
+  sky:     { name: 'From the air',  from: [-138, 155, 92], to: [24, 18, 8] },
+  shaheed: { name: 'Shaheed Minar', from: [-58, 26, 4.2], to: [-42, 22, 2.8], near: 6, keep: true },
+  sign:    { name: 'GUB sign',      from: [-74, 48, 26], to: [-18, 4, 24] },
+  wingJ:   { name: 'Brick wing J/L',from: [46, 13, 4.2], to: [88, 12, 5.2], keep: true },
+  steps:   { name: 'Marble steps',  from: [28, 12, 5.5], to: [72, 12, 4.8], keep: true },
+  garden:  { name: 'Garden plaza',  from: [22, 62, 12], to: [44, 42, 2.2], near: 6 },
+  busyard: { name: 'Bus yard',      from: [-98, -20, 24], to: [-42, -52, 2.5] },
+  topiary: { name: 'Topiary GUB',   from: [-27, 62, 5.5], to: [-26, 48, 0.8], near: 5 },
+  gate:    { name: 'Main gate',     from: [-76, 178, 16], to: [-76, 118, 4.5] },
 };
 
 const NAMES = [
@@ -67,10 +67,10 @@ T.ShaderChunk.tonemapping_fragment = T.ShaderChunk.fog_fragment + '\n' + T.Shade
 T.ShaderChunk.fog_fragment = '';
 
 const scene = new T.Scene();
-const camera = new T.PerspectiveCamera(42, 1, 0.5, 2400);
+const camera = new T.PerspectiveCamera(42, 1, 0.5, 2600);
 const orbit = new OrbitControls(camera, canvas);
 Object.assign(orbit, {
-  enableDamping: true, dampingFactor: 0.07,
+  enableDamping: true, dampingFactor: 0.068,
   minDistance: 8, maxDistance: 440, maxPolarAngle: 1.53,
   zoomSpeed: 0.9, rotateSpeed: 0.55, screenSpacePanning: false,
 });
@@ -81,7 +81,7 @@ let ratio = Math.min(sharpest, phone ? 1.5 : 1.25);
 
 const U = { night: { value: 0 }, time: { value: 0 } };
 
-// ---------------------------------------------------------------- sky dome (same shader as UIU-3D)
+// ---------------------------------------------------------------- sky dome (exact UIU-3D shader)
 const skyMat = new T.ShaderMaterial({
   side: T.BackSide, depthWrite: false, fog: false, toneMapped: true,
   uniforms: {
@@ -99,7 +99,7 @@ const skyMat = new T.ShaderMaterial({
       float s = max(dot(v, dir), 0.);
       c += sun * (pow(s, 5.) * .16 + pow(s, 60.) * .30) * (1. - night * .75) * smoothstep(0., .10, v.y);
       c += sun * smoothstep(.99955, .99985, s) * mix(9., 2.2, step(.9, night));
-      if (v.y > .015) { vec2 p = v.xz / (v.y + .16) * 1.35 + time * .004;
+      if (v.y > .015) { vec2 p = v.xz / (v.y + .16) * 1.35 + time * .006;
         float k = smoothstep(.50, .80, fbm(p)) * smoothstep(.015, .24, v.y); float l = fbm(p + dir.xz * .22);
         vec3 cl = mix(vec3(1.), low * .78, l) + sun * .10; c = mix(c, cl * mix(1., .10, step(.9, night)), k * .78);
         if (night > .9) { vec2 q = v.xz / (v.y + .6) * 150.; float r = h(floor(q)); c += step(.9965, r) * (1. - k) * smoothstep(.45, .0, length(fract(q) - .5)) * (.35 + .65 * h(floor(q) + 3.)) * smoothstep(.08, .4, v.y); } }
@@ -128,12 +128,12 @@ scene.add(sun, sun.target);
 sun.castShadow = true;
 sun.shadow.mapSize.setScalar(phone ? 2048 : 4096);
 sun.shadow.bias = -0.0004;
-sun.shadow.normalBias = 0.14;
+sun.shadow.normalBias = 0.12;
 sun.shadow.radius = 2;
 Object.assign(sun.shadow.camera, { left: -145, right: 145, top: 145, bottom: -135, near: 20, far: 620 });
 const hemi = new T.HemisphereLight();
 scene.add(hemi);
-scene.fog = new T.Fog('#fff', 220, 1300);
+scene.fog = new T.Fog('#fff', 230, 1400);
 
 // ---------------------------------------------------------------- custom shaders
 const glow = [];
@@ -147,22 +147,54 @@ const worldPos = (s) => {
   s.uniforms.uTime = U.time;
 };
 
-// Parallax 3D interior rooms behind glass curtain walls
+// True UIU-3D ray-box Parallax 3D Interior Room Shader behind every window!
 function applyGlassShader(m) {
   m.onBeforeCompile = (s) => {
     worldPos(s);
     s.fragmentShader = s.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
-        vec2 cell = vec2(vP.x + vP.z, vP.y) / vec2(4.4, 3.9);
-        vec2 id = floor(cell), f = fract(cell);
-        float a = hs(id), b = hs(id + 7.3), on = step(.32, b);
-        vec3 warm = mix(vec3(1., .86, .62), vec3(.84, .96, 1.), step(.5, a));
-        float lit = on * smoothstep(.18, .75, uNight);
-        float cur = step(hs(id * 2.7 + floor(f.x * 4.)), .34) * (.7 + .3 * sin(f.x * 42.));
-        float bands = smoothstep(.12, .18, f.y) * (1. - smoothstep(.82, .88, f.y));
-        diffuseColor.rgb = mix(vec3(.07, .12, .14), vec3(.22, .34, .38), cur * .45) * (.85 + .15 * bands);`)
+        vec3 N = normalize(vNw);
+        vec3 Tn = normalize(cross(N, vec3(0., 1., 0.)) + vec3(1e-4, 0., 0.));
+        vec2 span = vec2(dot(vP, Tn), vP.y) / vec2(4.2, 4.15);
+        vec2 id = floor(span), f = fract(span);
+        vec3 V = normalize(vP - cameraPosition);
+        vec3 S = vec3(4.2, 3.6, 4.8);
+        vec3 q = vec3(f * S.xy, 0.);
+        vec3 r = vec3(dot(V, Tn), V.y, max(-dot(V, N), .04));
+        vec3 t = vec3(
+          (r.x > 0. ? S.x - q.x : -q.x) / (abs(r.x) < 1e-4 ? 1e-4 : r.x),
+          (r.y > 0. ? S.y - .4 - q.y : -q.y) / (abs(r.y) < 1e-4 ? 1e-4 : r.y),
+          S.z / r.z
+        );
+        float tm = min(t.x, min(t.y, t.z));
+        vec3 h = q + r * tm;
+        float a = hs(id), b = hs(id + 7.3), on = step(.35, b);
+        vec3 wall = mix(vec3(.78, .74, .66), vec3(.60, .66, .70), step(.6, a));
+        vec3 room;
+        if (tm == t.y) {
+          room = r.y > 0.
+            ? vec3(.72) + 2.2 * step(.36, fract(h.x / 2.1)) * step(fract(h.x / 2.1), .64) * step(.45, fract(h.z / 2.4))
+            : vec3(.34, .31, .28);
+        } else {
+          room = wall * (.55 + .45 * h.y / S.y);
+          if (tm == t.z) {
+            room = mix(room, vec3(.93), step(.9, h.y) * step(h.y, 2.2) * step(.7, h.x) * step(h.x, 3.5) * step(.42, a));
+          }
+          room *= mix(1., .42, step(h.y, .85) * step(.4, fract(h.x * .8 + h.z * .7)));
+        }
+        room *= 1. - .42 * h.z / S.z;
+        float pane = floor(f.x * 4.);
+        float cur = step(hs(id * 3.1 + pane), .28 + .22 * step(.7, a));
+        vec3 cc = mix(vec3(.14, .31, .45), vec3(.76, .74, .68), step(.36, hs(id + 1.7)));
+        cc *= .75 + .25 * sin(f.x * 260.);
+        room = mix(room, cc * .72, cur);
+        float lit = on * smoothstep(.15, .75, uNight);
+        vec3 warm = mix(vec3(1., .82, .54), vec3(.86, .95, 1.), step(.55, a));
+        float lamp_ = lit * mix(1.45, .48, cur);
+        vec3 inside = room * (mix(.36, .018, uNight) + .10 * on * (1. - uNight));
+        diffuseColor.rgb = cc * cur * .28 + vec3(.014, .018, .022);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        totalEmissiveRadiance += warm * lit * bands * mix(.75, .28, cur) * .95;`);
+        totalEmissiveRadiance += inside + room * warm * lamp_ * .62;`);
   };
 }
 
@@ -185,20 +217,26 @@ function applyCityWallShader(m) {
         vec2 id = floor(vec2(vP.x + vP.z, vP.y) / vec2(4.5, 3.6));
         vec2 f = fract(vec2(vP.x + vP.z, vP.y) / vec2(4.5, 3.6));
         float w = step(.22, f.x) * step(f.x, .78) * step(.3, f.y) * step(f.y, .8) * step(abs(normalize(vNw).y), .5);
-        diffuseColor.rgb *= mix(1., .42, w);
-        float lt = step(.68, hs(id + floor(vP.xz * .02))) * w;`)
+        diffuseColor.rgb *= mix(1., .36, w);
+        float lt = step(.70, hs(id + floor(vP.xz * .02))) * w;`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        totalEmissiveRadiance += vec3(1., .76, .45) * lt * uNight * .85;`);
+        totalEmissiveRadiance += vec3(1., .76, .44) * lt * uNight * .85;`);
   };
 }
 
+// Soft contact AO + warm night uplighting grazing concrete & brick
 function applyUplitShader(m) {
   m.onBeforeCompile = (s) => {
     worldPos(s);
-    s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      { float up = .30 + .95 * exp(-vP.y / 8.5) + .18 * smoothstep(14., 26., vP.y);
-        float side = .55 + .45 * abs(normalize(vNw).z);
-        totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .72, .38) * up * side * uNight * uNight * .55 * step(abs(normalize(vNw).y), .7); }`);
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        { float gao = mix(.78, 1., smoothstep(0., 2.8, vP.y));
+          float roofao = mix(1., .76, smoothstep(21.5, 25.2, vP.y) * step(vP.y, 25.3));
+          diffuseColor.rgb *= gao * roofao; }`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        { float up = .32 + .95 * exp(-vP.y / 8.5) + .20 * smoothstep(14., 26., vP.y);
+          float side = .55 + .45 * abs(normalize(vNw).z);
+          totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .68, .34) * up * side * uNight * uNight * .56 * step(abs(normalize(vNw).y), .7); }`);
   };
 }
 
@@ -212,9 +250,22 @@ function applySwayShader(m, amt = 0.03) {
           #ifdef USE_INSTANCING
             o = instanceMatrix[3].xyz;
           #endif
-          float k = ${calm ? '0.' : amt.toFixed(4)};
-          transformed.x += sin(uTime * 1.4 + o.x * .25 + position.y) * k;
-          transformed.z += cos(uTime * 1.15 + o.z * .22 + position.x) * k; }`);
+          float k = ${calm ? '0.' : amt.toFixed(4)} * max(transformed.y, .3);
+          transformed.x += sin(uTime * 1.35 + o.x * .27 + position.y * .4) * k;
+          transformed.z += cos(uTime * 1.15 + o.z * .24 + position.x * .4) * k; }`);
+  };
+}
+
+// Smooth wind-rippled Bangladesh flag shader (pinned at x = 0)
+function applyClothShader(m) {
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uTime = U.time;
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform float uTime;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        { float pin = clamp(position.x / 2.7, 0., 1.);
+          transformed.z += sin(position.x * 2.8 - uTime * 5.2) * .16 * pin;
+          transformed.y += cos(position.x * 2.0 - uTime * 4.4) * .05 * pin; }`);
   };
 }
 
@@ -223,64 +274,95 @@ const aniso = Math.min(renderer.capabilities.getMaxAnisotropy(), phone ? 4 : 8);
 $('bar').value = 0.25;
 const tex = createTextures(aniso);
 $('bar').value = 0.55;
-const campus = buildCampus(scene, tex, { U, applyGlassShader, applyWaterShader, applyCityWallShader, applyUplitShader, applySwayShader, glow });
+const campus = buildCampus(scene, tex, { U, applyGlassShader, applyWaterShader, applyCityWallShader, applyUplitShader, applySwayShader, applyClothShader, glow });
 $('bar').value = 0.80;
 
-// ---------------------------------------------------------------- traffic (GUB green/white buses & cars)
+// ---------------------------------------------------------------- vehicles (detailed GUB buses & cars)
 const vehicles = [];
+const wheels = [];
+const matHeadlight = new T.MeshStandardMaterial({ color: '#fff8e2', emissive: '#ffefc2', emissiveIntensity: 0 });
+glow.push([matHeadlight, 4.5, 0.2]);
+
 function buildVehicles() {
-  const matGlassCar = new T.MeshStandardMaterial({ color: '#1b2629', roughness: 0.12, metalness: 0.4 });
+  const matGlassCar = new T.MeshStandardMaterial({ color: '#141f22', roughness: 0.1, metalness: 0.45 });
   const matWheel = new T.MeshStandardMaterial({ color: '#191a1c', roughness: 0.9 });
-  const matBusSide = new T.MeshStandardMaterial({ map: tex.busSide, roughness: 0.35, metalness: 0.1 });
-  const matBusGreen = new T.MeshStandardMaterial({ color: '#0c8b43', roughness: 0.38 });
-  const matBusWhite = new T.MeshStandardMaterial({ color: '#f0f3f0', roughness: 0.42 });
-  const makeBus = () => {
+  const matRim = new T.MeshStandardMaterial({ color: '#b8bcb8', roughness: 0.4, metalness: 0.6 });
+  const matBusSide = new T.MeshStandardMaterial({ map: tex.busSide, roughness: 0.32, metalness: 0.1 });
+  const matBusFront = new T.MeshStandardMaterial({ map: tex.busFront, roughness: 0.3 });
+  const matBusGreen = new T.MeshStandardMaterial({ color: '#0c8b43', roughness: 0.35 });
+  const matBusWhite = new T.MeshStandardMaterial({ color: '#f0f3f0', roughness: 0.4 });
+
+  const makeWheel = () => {
+    const wg = new T.Group();
+    const tire = new T.Mesh(new T.CylinderGeometry(0.46, 0.46, 0.34, 12).rotateX(Math.PI / 2), matWheel);
+    const rim = new T.Mesh(new T.CylinderGeometry(0.24, 0.24, 0.36, 8).rotateX(Math.PI / 2), matRim);
+    wg.add(tire, rim);
+    return wg;
+  };
+
+  const makeBus = (moving = false) => {
     const g = new T.Group();
     const body = new T.Mesh(
       new T.BoxGeometry(9.6, 2.55, 2.55),
-      [matBusWhite, matBusGreen, matBusWhite, matBusGreen, matBusSide, matBusSide],
+      [matBusFront, matBusGreen, matBusWhite, matBusGreen, matBusSide, matBusSide],
     );
     body.position.y = 1.68;
     body.castShadow = true;
-    // Rooftop AC unit
-    const ac = new T.Mesh(new T.BoxGeometry(2.6, 0.32, 1.45), matBusWhite);
-    ac.position.set(0.5, 3.08, 0);
-    g.add(body, ac);
+    // 3 rooftop AC/vent pods (matches UIU-3D detail)
+    for (const px of [-2.4, 0.4, 3.0]) {
+      const pod = new T.Mesh(new T.BoxGeometry(1.4, 0.26, 1.35), matBusWhite);
+      pod.position.set(px, 3.08, 0);
+      g.add(pod);
+    }
+    // Glowing headlights at front (+x)
+    const hl1 = new T.Mesh(new T.BoxGeometry(0.08, 0.22, 0.42), matHeadlight); hl1.position.set(4.82, 0.92, -0.82);
+    const hl2 = hl1.clone(); hl2.position.z = 0.82;
+    g.add(body, hl1, hl2);
     for (const wx of [-3.1, 3.1]) for (const wz of [-1.25, 1.25]) {
-      const w = new T.Mesh(new T.CylinderGeometry(0.48, 0.48, 0.35, 10).rotateX(Math.PI / 2), matWheel);
-      w.position.set(wx, 0.48, wz);
-      g.add(w);
+      const w = makeWheel(); w.position.set(wx, 0.46, wz); g.add(w);
+      if (moving) wheels.push(w);
     }
     return g;
   };
+
   const makeCar = (col) => {
     const g = new T.Group();
-    const lower = new T.Mesh(new T.BoxGeometry(4.1, 0.72, 1.8), new T.MeshStandardMaterial({ color: col, roughness: 0.32, metalness: 0.2 }));
-    lower.position.y = 0.62;
-    lower.castShadow = true;
-    const cabin = new T.Mesh(new T.BoxGeometry(2.2, 0.62, 1.6), matGlassCar);
-    cabin.position.set(-0.15, 1.25, 0);
-    g.add(lower, cabin);
+    const bodyMat = new T.MeshStandardMaterial({ color: col, roughness: 0.3, metalness: 0.25 });
+    const lower = new T.Mesh(new T.BoxGeometry(4.2, 0.62, 1.78), bodyMat);
+    lower.position.y = 0.56; lower.castShadow = true;
+    // Sloped tapered cabin (UIU-3D style)
+    const cabin = new T.Mesh(new T.CylinderGeometry(0.92, 1.22, 0.58, 4).rotateY(Math.PI / 4), matGlassCar);
+    cabin.scale.set(1.42, 1, 0.98);
+    cabin.position.set(-0.2, 1.12, 0);
+    const roof = new T.Mesh(new T.BoxGeometry(1.75, 0.08, 1.36), bodyMat);
+    roof.position.set(-0.2, 1.42, 0);
+    const hl1 = new T.Mesh(new T.BoxGeometry(0.08, 0.16, 0.34), matHeadlight); hl1.position.set(2.12, 0.62, -0.58);
+    const hl2 = hl1.clone(); hl2.position.z = 0.58;
+    g.add(lower, cabin, roof, hl1, hl2);
+    for (const wx of [-1.28, 1.32]) for (const wz of [-0.88, 0.88]) {
+      const w = new T.Mesh(new T.CylinderGeometry(0.32, 0.32, 0.24, 10).rotateX(Math.PI / 2), matWheel);
+      w.position.set(wx, 0.32, wz); g.add(w);
+    }
     return g;
   };
 
-  // Fleet of 12 GUB green/white buses parked in neat rows in the sandy Bus Yard!
+  // Fleet of 12 parked GUB buses in neat rows in the sandy Bus Yard
   for (let row = 0; row < 2; row++) {
     for (let i = 0; i < 6; i++) {
-      const b = makeBus();
+      const b = makeBus(false);
       b.position.copy(at(-62 + row * 28, -36 - i * 6.2, 0.14));
       b.rotation.y = row === 0 ? 0 : Math.PI;
       scene.add(b);
     }
   }
 
-  // Animated vehicles on Purbachal Avenue (y = 148)
+  // Animated vehicles on Purbachal Avenue
   const carCols = ['#d9dadd', '#1d2226', '#8a1f17', '#2a4263', '#e8e8e4', '#0f7a55'];
   for (let i = 0; i < 12; i++) {
     const dir = i % 2 === 0 ? 1 : -1;
     const laneY = 148 + dir * (i % 4 < 2 ? 3.5 : 6.4);
     const isBus = i % 5 === 4;
-    const m = isBus ? makeBus('#0c7c54') : makeCar(carCols[i % carCols.length]);
+    const m = isBus ? makeBus(true) : makeCar(carCols[i % carCols.length]);
     m.rotation.y = dir > 0 ? 0 : Math.PI;
     scene.add(m);
     vehicles.push({ m, x: -240 + i * 42, y: laneY, v: (isBus ? 8.5 : 12 + (i % 3) * 2.4) * dir });
@@ -289,6 +371,7 @@ function buildVehicles() {
 buildVehicles();
 
 // ---------------------------------------------------------------- walking students on campus
+const M4 = new T.Matrix4(), Q = new T.Quaternion(), UP = new T.Vector3(0, 1, 0), ONE = new T.Vector3(1, 1, 1);
 const crowd = { list: [], mesh: null };
 function buildPeople() {
   const col = (g, c) => {
@@ -330,21 +413,14 @@ function buildPeople() {
     [[58, 12], [86, 12]],
     [[-42, 42], [-42, 12]],
   ];
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 42; i++) {
     const p = paths[i % paths.length];
     add({ p, off: (rnd() - 0.5) * 2.2, dir: rnd() < 0.5 ? 1 : -1, v: 0.9 + rnd() * 0.55 });
   }
-  // Seated/standing student groups on the green lawn (Photos #2, #7!)
   const group = (x, y, z, n, sp) => {
     for (let i = 0; i < n; i++) add({ at: [x + (rnd() - 0.5) * sp, y + (rnd() - 0.5) * sp, z], v: 0, a: rnd() * 6.28 });
   };
-  group(-22, 64, 0, 6, 4.2);
-  group(8, 56, 0, 5, 3.8);
-  group(44, 12, 0.2, 6, 5.5);
-  group(72, 12, 1.92, 6, 6);
-  group(42, 40, 0.2, 4, 4.5);
-
-  // Football players running on the field
+  group(-22, 64, 0, 6, 4.2); group(8, 56, 0, 5, 3.8); group(44, 12, 0.2, 6, 5.5); group(72, 12, 1.92, 6, 6); group(42, 40, 0.2, 4, 4.5);
   for (let i = 0; i < 12; i++) {
     add({ c: [-2 + (rnd() - 0.5) * 32, 82 + (rnd() - 0.5) * 22], rad: 3 + rnd() * 5, v: 2.1 + rnd() * 1.4, dir: rnd() < 0.5 ? 1 : -1, shirt: i % 2 ? '#0b8c5e' : '#f2d04e' });
   }
@@ -361,7 +437,6 @@ function buildPeople() {
   scene.add(im);
   movePeople(0);
 }
-const M4 = new T.Matrix4(), Q = new T.Quaternion(), UP = new T.Vector3(0, 1, 0), ONE = new T.Vector3(1, 1, 1);
 buildPeople();
 
 function movePeople(dt) {
@@ -371,17 +446,13 @@ function movePeople(dt) {
     else if (o.c) {
       o.s += o.v * o.dir * dt / o.rad / 6.283;
       const a = o.s * 6.283;
-      x = o.c[0] + Math.cos(a) * o.rad;
-      y = o.c[1] + Math.sin(a) * o.rad * 0.7;
-      r = a + o.dir * Math.PI / 2;
+      x = o.c[0] + Math.cos(a) * o.rad; y = o.c[1] + Math.sin(a) * o.rad * 0.7; r = a + o.dir * Math.PI / 2;
     } else {
       const [a, b] = o.p, L = Math.hypot(b[0] - a[0], b[1] - a[1]);
       o.s += o.v * o.dir * dt / L;
-      if (o.s > 1) { o.s = 1; o.dir = -1; }
-      if (o.s < 0) { o.s = 0; o.dir = 1; }
+      if (o.s > 1) { o.s = 1; o.dir = -1; } if (o.s < 0) { o.s = 0; o.dir = 1; }
       const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
-      x = a[0] + (b[0] - a[0]) * o.s - uy * o.off;
-      y = a[1] + (b[1] - a[1]) * o.s + ux * o.off;
+      x = a[0] + (b[0] - a[0]) * o.s - uy * o.off; y = a[1] + (b[1] - a[1]) * o.s + ux * o.off;
       r = Math.atan2(uy, ux) + (o.dir < 0 ? Math.PI : 0);
     }
     M4.compose(at(x, y, z), Q.setFromAxisAngle(UP, r), ONE);
@@ -397,36 +468,23 @@ function addHalos() {
     const m = plane
       ? new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: tex.glow, color: col, blending: T.AdditiveBlending, depthWrite: false, transparent: true, fog: false }))
       : new T.Sprite(new T.SpriteMaterial({ map: tex.glow, color: col, blending: T.AdditiveBlending, depthWrite: false, transparent: true, fog: false }));
-    m.position.copy(at(x, y, z));
-    m.scale.set(w, h, 1);
+    m.position.copy(at(x, y, z)); m.scale.set(w, h, 1);
     if (plane) m.rotation.y = plane === true ? 0 : plane;
-    m.userData.o = o;
-    scene.add(m);
-    halo.push(m);
+    m.userData.o = o; scene.add(m); halo.push(m);
   };
-  // Rooftop teal-green sign halo
-  put(-12, 6.6, 29.2, 46, 14, '#1de0a8', 0.50, Math.PI);
-  put(-31.6, 0, 29.2, 18, 12, '#1de0a8', 0.50, -Math.PI / 2);
-  // Street lamp glow halos
-  for (const [x, y] of campus.lampPositions) {
-    put(x, y, 6.3, 6.5, 6.5, '#ffcf8c', 0.65);
-  }
-  // Ground uplight pools under palm trees & main building (Photo #10!)
+  put(-12, 6.6, 29.2, 46, 14, '#1de0a8', 0.48, Math.PI);
+  put(-31.6, 0, 29.2, 18, 12, '#1de0a8', 0.48, -Math.PI / 2);
+  for (const [x, y] of campus.lampPositions) put(x, y, 6.3, 6.5, 6.5, '#ffcf8c', 0.65);
   const pool = new T.InstancedMesh(
     new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
     new T.MeshBasicMaterial({ map: tex.glow, color: '#ffca7a', blending: T.AdditiveBlending, depthWrite: false, transparent: true, polygonOffset: true, polygonOffsetFactor: -4 }),
     campus.lampPositions.length + 18,
   );
-  let i = 0;
-  const d = new T.Object3D();
+  let i = 0; const d = new T.Object3D();
   const spot = (x, y, s) => { d.position.copy(at(x, y, 0.22)); d.scale.setScalar(s); d.updateMatrix(); pool.setMatrixAt(i++, d.matrix); };
   for (const [x, y] of campus.lampPositions) spot(x, y, 22);
   for (let x = -38; x <= 38; x += 12.5) spot(x, 22, 14);
-  pool.count = i;
-  pool.frustumCulled = false;
-  pool.userData.o = 0.36;
-  scene.add(pool);
-  halo.push(pool);
+  pool.count = i; pool.frustumCulled = false; pool.userData.o = 0.36; scene.add(pool); halo.push(pool);
 }
 addHalos();
 
@@ -441,14 +499,12 @@ function setTime(k) {
   u.top.value.set(t.sky); u.low.value.set(t.low); u.sun.value.set(t.sun); u.dir.value.copy(dir).normalize();
   U.night.value = t.night;
   scene.fog.color.set(t.fog);
-  sun.color.set(t.sun);
-  sun.intensity = t.power;
+  sun.color.set(t.sun); sun.intensity = t.power;
   sun.target.position.copy(at(10, 20));
   sun.position.copy(sun.target.position).addScaledVector(dir.normalize(), 320);
   sun.target.updateMatrixWorld();
   hemi.color.set(t.low).lerp(WARM, t.night > 0.9 ? 0 : 0.68);
-  hemi.groundColor.set(t.ground);
-  hemi.intensity = t.amb * 1.1;
+  hemi.groundColor.set(t.ground); hemi.intensity = t.amb * 1.1;
   envGround.material.color.set(t.ground);
   if (!envs[k]) {
     const e = renderer.toneMapping;
@@ -479,32 +535,26 @@ function pose(k) {
   if (!v.near && !v.keep) from.sub(to).multiplyScalar(fit()).add(to);
   return { from, to };
 }
-
-function goTo(k, ms = 2400) {
+function goTo(k, ms = 2500) {
   const p = pose(k);
   setWalk(false);
   orbit.minDistance = VIEWS[k].near ?? 8;
   for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.k === k);
   $('place').textContent = VIEWS[k].name;
   if (calm || !ms) { camera.position.copy(p.from); orbit.target.copy(p.to); orbit.update(); return; }
-  const a = camera.position.clone(), far = a.distanceTo(p.from), lift = Math.min(55, far * 0.26);
+  const a = camera.position.clone(), far = a.distanceTo(p.from), lift = Math.min(58, far * 0.28);
   const mid = a.clone().lerp(p.from, 0.5);
   mid.y = Math.max(a.y, p.from.y, 12) + lift * 0.5;
-  flight = { t: 0, ms: ms + far * 6, a, m: mid, b: p.from, ta: orbit.target.clone(), tb: p.to, straight: far < 40 };
+  flight = { t: 0, ms: ms + far * 6.5, a, m: mid, b: p.from, ta: orbit.target.clone(), tb: p.to, straight: far < 40 };
 }
-
 function fly(dt) {
   flight.t = Math.min(1, flight.t + dt * 1000 / flight.ms);
   const e = ease(flight.t), { a, m, b, ta, tb } = flight;
   if (flight.straight) camera.position.lerpVectors(a, b, e);
-  else {
-    const k = 1 - e;
-    camera.position.set(0, 0, 0).addScaledVector(a, k * k).addScaledVector(m, 2 * k * e).addScaledVector(b, e * e);
-  }
+  else { const k = 1 - e; camera.position.set(0, 0, 0).addScaledVector(a, k * k).addScaledVector(m, 2 * k * e).addScaledVector(b, e * e); }
   orbit.target.lerpVectors(ta, tb, e);
   if (flight.t === 1) { flight = null; hold = 0; }
 }
-
 function setTour(on) {
   touring = on;
   $('tour').setAttribute('aria-pressed', on);
@@ -523,14 +573,8 @@ function blocked(x, y) {
 }
 function setWalk(on) {
   if (on === walking) return;
-  walking = on;
-  $('walk').setAttribute('aria-pressed', on);
-  $('walk').lastElementChild.textContent = on ? 'Exit' : 'Walk';
-  $('stick').hidden = !on || !phone;
-  orbit.enabled = !on;
-  flight = null;
-  camera.fov = lens();
-  camera.updateProjectionMatrix();
+  walking = on; $('walk').setAttribute('aria-pressed', on); $('walk').lastElementChild.textContent = on ? 'Exit' : 'Walk';
+  $('stick').hidden = !on || !phone; orbit.enabled = !on; flight = null; camera.fov = lens(); camera.updateProjectionMatrix();
   if (on) {
     if (touring) setTour(false);
     Object.assign(me, { x: -42, y: 64, z: 0, yaw: 2.3, pitch: 0.1 });
@@ -539,8 +583,7 @@ function setWalk(on) {
     say(phone ? 'Use the stick to walk. Drag to look around.' : 'Walk with W A S D or arrow keys. Drag to look around.');
   } else {
     keys.clear(); joy.x = joy.y = 0;
-    const d = new T.Vector3();
-    camera.getWorldDirection(d);
+    const d = new T.Vector3(); camera.getWorldDirection(d);
     orbit.target.copy(camera.position).addScaledVector(d, 30);
   }
 }
@@ -553,48 +596,34 @@ function stroll(dt) {
   const dy = (Math.cos(me.yaw) * f - Math.sin(me.yaw) * s) * v;
   if (!blocked(me.x + dx, me.y)) me.x += dx;
   if (!blocked(me.x, me.y + dy)) me.y += dy;
-  // Smooth step-up when climbing the marble steps
   let groundZ = 0;
-  if (me.x > 42 && me.x < 92 && me.y > 1 && me.y < 23) {
-    groundZ = me.x < 50 ? Math.max(0, (me.x - 42) / 8 * 1.92) : 1.92;
-  }
+  if (me.x > 42 && me.x < 92 && me.y > 1 && me.y < 23) groundZ = me.x < 50 ? Math.max(0, (me.x - 42) / 8 * 1.92) : 1.92;
   me.z += (groundZ - me.z) * Math.min(1, dt * 10);
   const eye = at(me.x, me.y, me.z + 1.7);
   camera.position.copy(eye);
-  camera.lookAt(
-    eye.x + Math.sin(me.yaw) * Math.cos(me.pitch),
-    eye.y + Math.sin(me.pitch),
-    eye.z - Math.cos(me.yaw) * Math.cos(me.pitch),
-  );
+  camera.lookAt(eye.x + Math.sin(me.yaw) * Math.cos(me.pitch), eye.y + Math.sin(me.pitch), eye.z - Math.cos(me.yaw) * Math.cos(me.pitch));
 }
 
 canvas.addEventListener('pointerdown', (e) => {
-  if (touring) setTour(false);
-  flight = null;
-  $('hint').classList.remove('on');
+  if (touring) setTour(false); flight = null; $('hint').classList.remove('on');
   if (walking && !look) { look = { id: e.pointerId, x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); }
 });
 canvas.addEventListener('pointermove', (e) => {
   if (!look || e.pointerId !== look.id) return;
-  me.yaw -= (e.clientX - look.x) * 0.0046;
-  me.pitch = Math.max(-1.05, Math.min(1.2, me.pitch + (e.clientY - look.y) * 0.004));
+  me.yaw -= (e.clientX - look.x) * 0.0046; me.pitch = Math.max(-1.05, Math.min(1.2, me.pitch + (e.clientY - look.y) * 0.004));
   look.x = e.clientX; look.y = e.clientY;
 });
 for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, (e) => { if (look?.id === e.pointerId) look = null; });
 canvas.addEventListener('wheel', () => { if (touring) setTour(false); flight = null; }, { passive: true });
-
 const stick = $('stick'), knob = stick.firstElementChild;
 const push = (e) => {
   const r = stick.getBoundingClientRect();
   let x = (e.clientX - r.left - r.width / 2) / 42, y = (e.clientY - r.top - r.height / 2) / 42;
-  const l = Math.max(1, Math.hypot(x, y));
-  joy.x = x / l; joy.y = y / l;
-  knob.style.translate = `${joy.x * 36}px ${joy.y * 36}px`;
+  const l = Math.max(1, Math.hypot(x, y)); joy.x = x / l; joy.y = y / l; knob.style.translate = `${joy.x * 36}px ${joy.y * 36}px`;
 };
 stick.addEventListener('pointerdown', (e) => { joy.id = e.pointerId; stick.setPointerCapture(e.pointerId); push(e); });
 stick.addEventListener('pointermove', (e) => { if (e.pointerId === joy.id) push(e); });
 for (const n of ['pointerup', 'pointercancel']) stick.addEventListener(n, () => { joy.id = null; joy.x = joy.y = 0; knob.style.translate = ''; });
-
 addEventListener('keydown', (e) => {
   if (e.target.closest?.('button, dialog') && !walking) return;
   if (walking && e.key === 'Escape') { setWalk(false); goTo('field'); return; }
@@ -607,7 +636,7 @@ addEventListener('blur', () => keys.clear());
 let hintTimer;
 function say(t) {
   const h = $('hint'); h.textContent = t; h.classList.add('on');
-  clearTimeout(hintTimer); hintTimer = setTimeout(() => h.classList.remove('on'), 4200);
+  clearTimeout(hintTimer); hintTimer = setTimeout(() => h.classList.remove('on'), 3200);
 }
 const chip = (box, k, name, fn) => {
   const b = document.createElement('button');
@@ -616,8 +645,7 @@ const chip = (box, k, name, fn) => {
 };
 for (const [k, v] of Object.entries(TIMES)) chip($('times'), k, v.name, setTime);
 for (const [k, v] of Object.entries(VIEWS)) chip($('views'), k, v.name, (k_, b) => {
-  if (touring) setTour(false);
-  goTo(k_);
+  if (touring) setTour(false); goTo(k_);
   b.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
 });
 $('tour').onclick = () => setTour(!touring);
@@ -627,15 +655,12 @@ $('close').onclick = () => $('info').close();
 $('info').onclick = (e) => { if (e.target === $('info')) $('info').close(); };
 
 const tags = NAMES.map(([n, x, y, z]) => {
-  const el = document.createElement('span');
-  el.textContent = n; $('names').append(el);
+  const el = document.createElement('span'); el.textContent = n; $('names').append(el);
   return { el, p: at(x, y, z), w: 0 };
 });
 let named = false;
 $('label').onclick = () => {
-  named = !named;
-  $('label').setAttribute('aria-pressed', named);
-  $('names').classList.toggle('on', named);
+  named = !named; $('label').setAttribute('aria-pressed', named); $('names').classList.toggle('on', named);
   for (const t of tags) t.w = t.el.offsetWidth;
 };
 const V3 = new T.Vector3();
@@ -655,11 +680,8 @@ function tagNames() {
 }
 
 function resize() {
-  camera.aspect = innerWidth / innerHeight;
-  camera.fov = lens();
-  camera.updateProjectionMatrix();
-  renderer.setPixelRatio(ratio);
-  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight; camera.fov = lens(); camera.updateProjectionMatrix();
+  renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight, false);
 }
 addEventListener('resize', resize);
 
@@ -674,6 +696,11 @@ function adapt(ms) {
 
 function tick(dt) {
   U.time.value += dt;
+  // Subtle blinking red aviation beacon on rooftop mast
+  if (campus.beaconMat) {
+    const pulse = Math.sin(U.time.value * 3.2) > 0.25 ? 1 : 0.25;
+    campus.beaconMat.color.setRGB(pulse, pulse * 0.14, pulse * 0.12);
+  }
   if (!calm) {
     for (const v of vehicles) {
       v.x += v.v * dt;
@@ -681,21 +708,18 @@ function tick(dt) {
       if (v.x < -290) v.x = 290;
       v.m.position.copy(at(v.x, v.y, 0.14));
     }
+    for (const w of wheels) w.rotation.z -= dt * 5.2;
     movePeople(dt);
   }
   if (walking) stroll(dt);
   else {
     if (flight) fly(dt);
     else if (touring && (hold += dt) > (calm ? 4 : 5.5)) {
-      step = (step + 1) % TOUR.length;
-      goTo(TOUR[step]);
-      hold = 0;
+      step = (step + 1) % TOUR.length; goTo(TOUR[step]); hold = 0;
     }
     orbit.update(dt);
     const t = orbit.target;
-    t.x = Math.max(-150, Math.min(160, t.x));
-    t.z = Math.max(-210, Math.min(120, t.z));
-    t.y = Math.max(0, Math.min(55, t.y));
+    t.x = Math.max(-150, Math.min(160, t.x)); t.z = Math.max(-210, Math.min(120, t.z)); t.y = Math.max(0, Math.min(55, t.y));
     camera.position.y = Math.max(1.2, camera.position.y);
   }
   sky.position.copy(camera.position);
