@@ -29,7 +29,7 @@ const VIEWS = {
   garden:  { name: 'Garden plaza',   from: [22, 62, 12], to: [44, 42, 2.2], near: 6 },
   busyard: { name: 'Bus yard',       from: [-98, -20, 24], to: [-42, -52, 2.5] },
   topiary: { name: 'Topiary GUB',    from: [-26, 69, 10.5], to: [-26, 48, 0.5], near: 5 },
-  gate:    { name: 'Main gate',      from: [-76, 178, 16], to: [-76, 118, 4.5] },
+  gate:    { name: 'Main gate',      from: [-76, 166, 10.5], to: [-76, 132, 4.4] },
 };
 
 const NAMES = [
@@ -566,6 +566,8 @@ function addHalos() {
   let i = 0; const d = new T.Object3D();
   const spot = (x, y, s) => { d.position.copy(at(x, y, 0.22)); d.scale.setScalar(s); d.updateMatrix(); pool.setMatrixAt(i++, d.matrix); };
   put(49, -32, 3.8, 16, 10, '#ffcb80', 0.38);
+  put(-76, 135.9, 7.1, 24, 6.5, '#1de0a8', 0.44, Math.PI);
+  put(-76, 134, 3.8, 16, 10, '#ffd496', 0.36);
   for (const [x, y] of campus.lampPositions) spot(x, y, 22);
   for (let x = -38; x <= 38; x += 12.5) spot(x, 22, 14);
   spot(49, -32, 18);

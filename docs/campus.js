@@ -687,16 +687,102 @@ export function buildCampus(scene, tex, shared) {
     scene.add(tg);
   }
 
-  // ================================================================ 7. MAIN ENTRANCE GATE
-  box(3.2, 3.2, 7.6, -84, 134, 0, matConcrete);
-  box(3.2, 3.2, 7.6, -68, 134, 0, matConcrete);
-  box(20.6, 3.6, 2.2, -76, 134, 7.2, matConcrete);
+  // ================================================================ 7. POLISHED MAIN ENTRANCE GATE
+  const gateG = new T.Group();
+  scene.add(gateG);
+  const matGateTrim = new T.MeshStandardMaterial({ color: '#0c7c54', emissive: '#0c8b5e', emissiveIntensity: 0, roughness: 0.35 });
+  glow.push([matGateTrim, 0.95, 0.08]);
+  const matGateBanner = new T.MeshStandardMaterial({
+    map: tex.gateBanner, emissive: '#14b386', emissiveMap: tex.gateBanner, emissiveIntensity: 0.18, roughness: 0.32,
+  });
+  glow.push([matGateBanner, 1.55, 0.18]);
+  const matRedPaint = new T.MeshStandardMaterial({ color: '#d0342c', roughness: 0.5 });
+
+  // Sculpted concrete & terracotta-brick twin gate piers with vertical accent fins
+  for (const gx of [-84.2, -67.8]) {
+    box(3.0, 3.8, 7.6, gx, 134, 0, matConcrete, true, true, gateG);
+    box(3.16, 1.6, 5.2, gx, 134, 0.8, matBrick, true, true, gateG);
+    // Vertical architectural concrete fins
+    box(0.32, 4.3, 7.8, gx - 1.35, 134, 0, matConcreteDark, true, true, gateG);
+    box(0.32, 4.3, 7.8, gx + 1.35, 134, 0, matConcreteDark, true, true, gateG);
+    // Glowing green vertical accent strip facing Purbachal Ave
+    box(0.18, 0.12, 4.8, gx, 136.02, 1.4, matGateTrim, false, false, gateG);
+  }
+  // Pedestrian side portal piers (west side)
+  box(1.1, 2.2, 4.6, -89.2, 134, 0, matConcrete, true, true, gateG);
+  box(6.4, 2.6, 0.52, -86.6, 134, 4.5, matConcrete, true, true, gateG);
+  // Overhanging cantilevered modern concrete portal roof (matches Main Building A!)
+  box(25.2, 8.2, 0.88, -76, 134, 7.45, matConcrete, true, true, gateG);
+  box(25.6, 8.6, 0.32, -76, 134, 8.33, matGateTrim, false, false, gateG);
+  box(21.4, 3.4, 1.6, -76, 134, 5.95, matConcreteDark, true, true, gateG);
+  // Double-sided illuminated "GREEN UNIVERSITY OF BANGLADESH" banner (outer & inner!)
   const gBanner = new T.Mesh(
-    new T.BoxGeometry(17.4, 1.85, 0.35),
-    [matFrame, matFrame, matFrame, matFrame, new T.MeshStandardMaterial({ map: tex.gateBanner, emissive: '#0c7a56', emissiveMap: tex.gateBanner, emissiveIntensity: 0.16 }), new T.MeshStandardMaterial({ map: tex.gateBanner })],
+    new T.BoxGeometry(18.6, 1.92, 0.36),
+    [matFrame, matFrame, matFrame, matFrame, matGateBanner, matGateBanner],
   );
-  gBanner.position.copy(at(-76, 135.9, 8.2));
-  scene.add(gBanner);
+  gBanner.position.copy(at(-76, 135.85, 7.1));
+  gateG.add(gBanner);
+  const gBannerIn = gBanner.clone();
+  gBannerIn.position.copy(at(-76, 132.15, 7.1));
+  gateG.add(gBannerIn);
+  // Recessed warm LED soffit downlights under gate canopy
+  const gateDownlightMat = new T.MeshStandardMaterial({ color: '#fff3d4', emissive: '#ffcf86', emissiveIntensity: 0 });
+  glow.push([gateDownlightMat, 4.8, 0]);
+  for (let lx = -82; lx <= -70; lx += 3.0) {
+    box(0.55, 0.55, 0.08, lx, 134, 5.92, gateDownlightMat, false, false, gateG);
+  }
+  // Security Guard Booth tucked beside right gate pier (wrap-around glass + cantilevered visor!)
+  box(2.8, 3.0, 0.32, -67.8, 129.8, 0, matConcreteDark, true, true, gateG);
+  box(2.6, 2.8, 1.1, -67.8, 129.8, 0.32, matBrick, true, true, gateG);
+  box(2.5, 2.7, 1.55, -67.8, 129.8, 1.42, matGlass, true, true, gateG);
+  box(3.4, 3.7, 0.24, -67.8, 129.8, 2.97, matConcrete, true, true, gateG);
+  box(3.5, 3.8, 0.12, -67.8, 129.8, 3.21, matGateTrim, false, false, gateG);
+  // Open modern horizontal-slat steel sliding gate wings
+  for (const sgn of [-1, 1]) {
+    const px = sgn < 0 ? -82.0 : -70.0;
+    for (let sz = 0.55; sz <= 2.3; sz += 0.42) {
+      box(2.8, 0.1, 0.12, px, 134, sz, matFrame, true, false, gateG);
+    }
+    box(0.14, 0.14, 2.2, px - sgn * 1.35, 134, 0.14, matFrame, true, false, gateG);
+  }
+  // Raised red/white security barrier boom arm on entrance lane
+  box(0.32, 0.32, 1.05, -70.3, 132.4, 0.14, matRedPaint, true, false, gateG);
+  const boomArm = new T.Mesh(new T.BoxGeometry(0.12, 4.8, 0.12), matWhite);
+  boomArm.position.copy(at(-70.3, 132.4, 3.35));
+  boomArm.rotation.z = 0.22; // tilted welcomingly upward!
+  gateG.add(boomArm);
+  // Speed-breaker warning stripes across entrance apron
+  for (let sy = 131.6; sy <= 136.4; sy += 2.4) {
+    for (let sx = -81.0; sx <= -71.0; sx += 2.0) {
+      box(1.0, 0.55, 0.09, sx, sy, 0.14, (Math.round(sx) % 4 === 0) ? matWhite : matFrame, false, false, gateG);
+    }
+  }
+  // Perimeter campus boundary wall with brick pilasters & black steel railings along Purbachal Ave
+  const addFenceRun = (x0, x1) => {
+    const len = Math.abs(x1 - x0), cx = (x0 + x1) / 2;
+    box(len, 0.42, 1.15, cx, 134, 0, matConcreteDark, true, true, gateG);
+    box(len, 0.18, 0.16, cx, 134, 1.15, matWhite, false, false, gateG);
+    // Horizontal railing bars
+    box(len, 0.08, 0.08, cx, 134, 1.75, matFrame, false, false, gateG);
+    box(len, 0.08, 0.08, cx, 134, 2.38, matFrame, false, false, gateG);
+    for (let x = x0; x <= x1; x += 6) {
+      box(0.55, 0.65, 2.55, x, 134, 0, matBrick, true, true, gateG);
+      box(0.65, 0.72, 0.16, x, 134, 2.55, matWhite, false, false, gateG);
+    }
+  };
+  addFenceRun(-148, -90);
+  addFenceRun(-65, 118);
+  // Raised landscaped gate hedge planters with colorful flowers flanking the entrance
+  for (const gx of [-90.5, -62.5]) {
+    box(7.2, 2.6, 0.55, gx, 137.4, 0, matRedBrickWhite, true, true, gateG);
+    box(6.7, 2.1, 0.78, gx, 137.4, 0.55, matHedge, true, true, gateG);
+    for (let fx = gx - 2.4; fx <= gx + 2.4; fx += 1.6) {
+      const fl = new T.Mesh(new T.PlaneGeometry(1.3, 1.3), matFlowerCard);
+      fl.position.copy(at(fx, 137.4, 1.48));
+      fl.rotation.set(-Math.PI / 3, rand() * 6.28, 0);
+      gateG.add(fl);
+    }
+  }
 
   // ================================================================ 8. UIU-3D QUALITY TREES & ARCHING ROYAL PALMS
   const dummy = new T.Object3D();
@@ -704,6 +790,8 @@ export function buildCampus(scene, tex, shared) {
   for (let x = -42; x <= 42; x += 8.4) palmPositions.push([x, 22, 1.0 + rand() * 0.25]);
   for (let y = -18; y <= 14; y += 8) palmPositions.push([-48, y, 0.98 + rand() * 0.22]);
   palmPositions.push([49, 44, 1.15], [52, 41, 1.05]);
+  // Framing Royal Palms at the Main Gate apron
+  palmPositions.push([-89.5, 138.8, 1.18], [-62.5, 138.8, 1.18], [-88, 127, 1.02], [-64, 127, 1.02]);
   for (let y = 40; y <= 130; y += 15) palmPositions.push([-65, y, 0.95 + rand() * 0.25]);
 
   for (const [px, py] of palmPositions) {
@@ -798,6 +886,7 @@ export function buildCampus(scene, tex, shared) {
     [42, 17], [42, 7], [53, 16.5], [53, 7.5],
     [66, 16.5], [66, 7.5], [79, 16.5], [79, 7.5],
     [-48, 26], [-48, 18], [41, -24], [41, -38],
+    [-82, 138.6], [-70, 138.6], [-82, 129.5], [-70, 129.5],
   ];
   for (const [bx, by] of bollardPts) {
     const bp = new T.Mesh(new T.CylinderGeometry(0.11, 0.13, 0.92, 8), matFrame);
