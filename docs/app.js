@@ -566,7 +566,7 @@ function addHalos() {
   let i = 0; const d = new T.Object3D();
   const spot = (x, y, s) => { d.position.copy(at(x, y, 0.22)); d.scale.setScalar(s); d.updateMatrix(); pool.setMatrixAt(i++, d.matrix); };
   put(49, -32, 3.8, 16, 10, '#ffcb80', 0.38);
-  put(-76, 135.9, 7.1, 24, 6.5, '#1de0a8', 0.44, Math.PI);
+  put(-76, 138.45, 7.65, 24, 6.2, '#1de0a8', 0.44, Math.PI);
   put(-76, 134, 3.8, 16, 10, '#ffd496', 0.36);
   for (const [x, y] of campus.lampPositions) spot(x, y, 22);
   for (let x = -38; x <= 38; x += 12.5) spot(x, 22, 14);

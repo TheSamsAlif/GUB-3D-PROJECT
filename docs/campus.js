@@ -715,15 +715,15 @@ export function buildCampus(scene, tex, shared) {
   box(25.2, 8.2, 0.88, -76, 134, 7.45, matConcrete, true, true, gateG);
   box(25.6, 8.6, 0.32, -76, 134, 8.33, matGateTrim, false, false, gateG);
   box(21.4, 3.4, 1.6, -76, 134, 5.95, matConcreteDark, true, true, gateG);
-  // Double-sided illuminated "GREEN UNIVERSITY OF BANGLADESH" banner (outer & inner!)
+  // Double-sided illuminated "GREEN UNIVERSITY OF BANGLADESH" banner mounted cleanly on the outer canopy fascia!
   const gBanner = new T.Mesh(
-    new T.BoxGeometry(18.6, 1.92, 0.36),
+    new T.BoxGeometry(19.6, 1.85, 0.34),
     [matFrame, matFrame, matFrame, matFrame, matGateBanner, matGateBanner],
   );
-  gBanner.position.copy(at(-76, 135.85, 7.1));
+  gBanner.position.copy(at(-76, 138.28, 7.65));
   gateG.add(gBanner);
   const gBannerIn = gBanner.clone();
-  gBannerIn.position.copy(at(-76, 132.15, 7.1));
+  gBannerIn.position.copy(at(-76, 129.72, 7.65));
   gateG.add(gBannerIn);
   // Recessed warm LED soffit downlights under gate canopy
   const gateDownlightMat = new T.MeshStandardMaterial({ color: '#fff3d4', emissive: '#ffcf86', emissiveIntensity: 0 });
