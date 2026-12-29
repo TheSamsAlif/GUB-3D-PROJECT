@@ -199,7 +199,7 @@ export function buildCampus(scene, tex, shared) {
   applySwayShader(matPalmFrond, 0.055);
 
   const matVine = new T.MeshStandardMaterial({
-    map: tex.texCreeper, alphaTest: 0.36, side: T.DoubleSide, roughness: 0.92, envMapIntensity: 0.5,
+    map: tex.texCreeper, alphaTest: 0.36, side: T.DoubleSide, roughness: 0.92, envMapIntensity: 0.55, emissive: '#1e3514', emissiveIntensity: 0.25,
   });
   applySwayShader(matVine, 0.052);
 
@@ -644,19 +644,48 @@ export function buildCampus(scene, tex, shared) {
   const leg = new T.Mesh(new T.CylinderGeometry(0.08, 0.12, 0.75, 8), matFrame); leg.position.set(-4.2, 0.38, 3.8); plazaG.add(leg);
   const bench = new T.Mesh(new T.BoxGeometry(3.2, 0.22, 0.75), matWood); bench.position.set(-1.5, 0.45, 4.6); plazaG.add(bench);
 
-  // ================================================================ 6. TOPIARY "GUB" HEDGE SIGN
+  // ================================================================ 6. TOPIARY "GUB" HEDGE SIGN (fixed right-side-up!)
   const gubSign = new T.Group();
   gubSign.position.copy(at(-26, 48, 0.08));
+  gubSign.rotation.y = Math.PI; // readable left-to-right G-U-B from Main field & Topiary view!
   scene.add(gubSign);
-  const border = new T.Mesh(new T.BoxGeometry(15.4, 0.14, 5.5), matWhite);
-  border.position.y = 0.07; border.receiveShadow = true; gubSign.add(border);
+  const border = new T.Mesh(new T.BoxGeometry(15.6, 0.16, 5.7), matWhite);
+  border.position.y = 0.08; border.receiveShadow = true; gubSign.add(border);
+  const baseCurb = new T.Mesh(new T.BoxGeometry(16.0, 0.08, 6.1), matConcreteDark);
+  baseCurb.position.y = 0.04; baseCurb.receiveShadow = true; gubSign.add(baseCurb);
   const hedgeBlock = (w, d, x, z) => {
     const h = new T.Mesh(new T.BoxGeometry(w, 0.78, d), matHedge);
-    h.position.set(x, 0.44, z); h.castShadow = true; h.receiveShadow = true; gubSign.add(h);
+    h.position.set(x, 0.46, z); h.castShadow = true; h.receiveShadow = true; gubSign.add(h);
   };
+  // Letter G
   hedgeBlock(3.4, 0.75, -5.0, -1.55); hedgeBlock(3.4, 0.75, -5.0, 1.55); hedgeBlock(0.75, 3.8, -6.35, 0); hedgeBlock(0.75, 1.8, -3.65, 0.65); hedgeBlock(1.6, 0.7, -4.4, 0.05);
+  // Letter U
   hedgeBlock(0.75, 3.8, -1.65, 0); hedgeBlock(0.75, 3.8, 1.35, 0); hedgeBlock(3.75, 0.75, -0.15, 1.55);
+  // Letter B
   hedgeBlock(0.75, 3.8, 3.45, 0); hedgeBlock(2.8, 0.7, 4.8, -1.55); hedgeBlock(2.6, 0.68, 4.7, 0); hedgeBlock(2.8, 0.7, 4.8, 1.55); hedgeBlock(0.75, 1.55, 6.05, -0.8); hedgeBlock(0.75, 1.55, 6.05, 0.8);
+
+  // Subtle campus benches along front promenade facing the football field
+  for (const bx of [-42, -16, 12, 32]) {
+    const bTop = new T.Mesh(new T.BoxGeometry(2.6, 0.12, 0.62), matWood);
+    bTop.position.copy(at(bx, 37.2, 0.66)); bTop.castShadow = true; scene.add(bTop);
+    for (const dx of [-1.0, 1.0]) {
+      const leg = new T.Mesh(new T.BoxGeometry(0.12, 0.56, 0.52), matFrame);
+      leg.position.copy(at(bx + dx, 37.2, 0.36)); scene.add(leg);
+    }
+  }
+
+  // Two crisp white shade tents at the far side of the football pitch (UIU-3D touch!)
+  for (const tx of [-28, 22]) {
+    const tg = new T.Group();
+    tg.position.copy(at(tx, 108, 0));
+    const roof = new T.Mesh(new T.ConeGeometry(4.2, 1.75, 4).rotateY(Math.PI / 4), matWhite);
+    roof.position.y = 3.35; roof.castShadow = true; tg.add(roof);
+    for (const sx of [-2.6, 2.6]) for (const sz of [-2.6, 2.6]) {
+      const p = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 2.5, 6), matFrame);
+      p.position.set(sx, 1.25, sz); tg.add(p);
+    }
+    scene.add(tg);
+  }
 
   // ================================================================ 7. MAIN ENTRANCE GATE
   box(3.2, 3.2, 7.6, -84, 134, 0, matConcrete);
@@ -704,6 +733,13 @@ export function buildCampus(scene, tex, shared) {
   const rainSpots = [], roundSpots = [], flameSpots = [];
   rainSpots.push([36, 46, 1.15]);
   roundSpots.push([40, 38, 0.9]);
+  // Lush courtyard trees replacing the bare bamboo sticks along Building J, L & Cafeteria!
+  roundSpots.push(
+    [59, 17.8, 0.82], [70, 18.2, 0.92], [81, 17.8, 0.86],
+    [64, 5.4, 0.78], [76, 5.6, 0.88],
+    [41, -19, 0.92], [58, -44, 0.96], [90, -23, 0.9],
+  );
+  flameSpots.push([34, -40, 0.82]); // gorgeous red Krishnochura framing the Café terrace!
   for (let x = -48; x <= 60; x += 18) (rand() > 0.72 ? flameSpots : rainSpots).push([x, 122, 0.95 + rand() * 0.4]);
   for (let i = 0; i < 165; i++) {
     const a = rand() * Math.PI * 2, rad = 115 + rand() * 200;
@@ -742,20 +778,42 @@ export function buildCampus(scene, tex, shared) {
   addTreeSpecies(flameSpots, 'flame', 13);
   scene.add(blobIM);
 
-  // Bamboo grove with delicate leaf plumes
-  const bambooMat = new T.MeshStandardMaterial({ color: '#6b8e3c', roughness: 0.78 });
-  const bambooIM = new T.InstancedMesh(new T.CylinderGeometry(0.075, 0.11, 7.6, 5).translate(0, 3.8, 0), bambooMat, 48);
-  for (let i = 0; i < 48; i++) {
-    const bx = 56 + rand() * 26, by = 18.8 + (rand() - 0.5) * 2.2;
-    dummy.position.copy(at(bx, by, 0.16));
-    dummy.rotation.set((rand() - 0.5) * 0.16, rand() * 6.28, (rand() - 0.5) * 0.16);
-    dummy.scale.setScalar(0.8 + rand() * 0.45); dummy.updateMatrix();
-    bambooIM.setMatrixAt(i, dummy.matrix);
-  }
-  scene.add(bambooIM);
+  // Lush trimmed hedges, colorful flower beds & warm bollard path lights along Brick Wing walkway!
   box(34, 1.3, 1.05, 72, 18.5, 0.16, matHedge);
   box(34, 1.3, 1.05, 72, 5.2, 0.16, matHedge);
   box(26, 1.2, 1.0, 48, 22, 0.16, matHedge);
+  // Colorful flower tufts lining the Brick Wing J/L courtyard hedges
+  for (let fx = 57; fx <= 87; fx += 3.0) {
+    for (const fy of [17.4, 6.2]) {
+      const fl = new T.Mesh(new T.PlaneGeometry(1.35, 1.35), matFlowerCard);
+      fl.position.copy(at(fx, fy, 1.28 + rand() * 0.12));
+      fl.rotation.set(-Math.PI / 3 + (rand() - 0.5) * 0.3, rand() * 6.28, 0);
+      scene.add(fl);
+    }
+  }
+  // Architectural warm bollard path lights along the Marble Steps & Brick Wing courtyard
+  const matBollardCap = new T.MeshStandardMaterial({ color: '#fff2cf', emissive: '#ffbf66', emissiveIntensity: 0 });
+  glow.push([matBollardCap, 4.2, 0]);
+  const bollardPts = [
+    [42, 17], [42, 7], [53, 16.5], [53, 7.5],
+    [66, 16.5], [66, 7.5], [79, 16.5], [79, 7.5],
+    [-48, 26], [-48, 18], [41, -24], [41, -38],
+  ];
+  for (const [bx, by] of bollardPts) {
+    const bp = new T.Mesh(new T.CylinderGeometry(0.11, 0.13, 0.92, 8), matFrame);
+    bp.position.copy(at(bx, by, 0.62)); scene.add(bp);
+    const bl = new T.Mesh(new T.CylinderGeometry(0.11, 0.11, 0.22, 8), matBollardCap);
+    bl.position.copy(at(bx, by, 1.04)); scene.add(bl);
+  }
+  // Subtle potted rooftop greenery along Main Building A's overhanging terrace rim
+  for (let rx = -34; rx <= 34; rx += 8.5) {
+    for (const ry of [14.5, -14.5]) {
+      const pot = new T.Mesh(new T.BoxGeometry(1.4, 0.55, 1.2), matConcreteDark);
+      pot.position.copy(at(rx, ry, roofZ + 1.22)); scene.add(pot);
+      const bush = new T.Mesh(new T.BoxGeometry(1.25, 0.72, 1.05), matHedge);
+      bush.position.copy(at(rx, ry, roofZ + 1.82)); scene.add(bush);
+    }
+  }
 
   // Street lamps
   const lampPositions = [];
@@ -781,9 +839,12 @@ export function buildCampus(scene, tex, shared) {
     citySpots.push([x, y, 16 + rand() * 28, 14 + rand() * 24, 10 + rand() * 32]);
   }
   const cityIM = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), matCityWall, citySpots.length);
+  const cityPalette = ['#dcd7cc', '#c9c5bc', '#d4bfb3', '#bdc4c7', '#e0dbd0'];
+  const cCol = new T.Color();
   citySpots.forEach(([x, y, w, d, h], i) => {
     dummy.position.copy(at(x, y, h / 2 - 0.1)); dummy.rotation.set(0, rand() > 0.5 ? 0 : Math.PI / 2, 0); dummy.scale.set(w, h, d); dummy.updateMatrix();
     cityIM.setMatrixAt(i, dummy.matrix);
+    cityIM.setColorAt(i, cCol.set(cityPalette[i % cityPalette.length]));
   });
   scene.add(cityIM);
 

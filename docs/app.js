@@ -28,7 +28,7 @@ const VIEWS = {
   steps:   { name: 'Marble steps',   from: [28, 12, 5.5], to: [72, 12, 4.8], keep: true },
   garden:  { name: 'Garden plaza',   from: [22, 62, 12], to: [44, 42, 2.2], near: 6 },
   busyard: { name: 'Bus yard',       from: [-98, -20, 24], to: [-42, -52, 2.5] },
-  topiary: { name: 'Topiary GUB',    from: [-27, 62, 5.5], to: [-26, 48, 0.8], near: 5 },
+  topiary: { name: 'Topiary GUB',    from: [-26, 61, 7.8], to: [-26, 48, 0.6], near: 5 },
   gate:    { name: 'Main gate',      from: [-76, 178, 16], to: [-76, 118, 4.5] },
 };
 
