@@ -587,12 +587,58 @@ export function buildCampus(scene, tex, shared) {
   // Connecting walkway from Main Building south apron to Cafeteria terrace
   box(32, 10, 0.16, 26, -24, 0, matPaver, false, true);
 
-  // Sandy GUB Bus Yard / Transport Depot + utility poles
-  box(68, 46, 0.14, -42, -52, 0, matSand, false, true);
-  for (let px = -72; px <= -14; px += 19) {
-    const up = new T.Mesh(new T.CylinderGeometry(0.13, 0.18, 9.5, 6), matConcreteDark);
-    up.position.copy(at(px, -73, 4.75));
-    scene.add(up);
+  // Modern Paved GUB Transport Terminal & Bus Depot
+  const byCX = -44, byCY = -52, byW = 72, byD = 48;
+  box(byW, byD, 0.16, byCX, byCY, 0, matAsphalt, false, true);
+  // Concrete perimeter curb apron
+  box(byW + 2.4, 1.4, 0.32, byCX, byCY - byD / 2 - 0.5, 0, matConcreteDark, true, true);
+  box(byW + 2.4, 1.4, 0.32, byCX, byCY + byD / 2 + 0.5, 0, matConcreteDark, true, true);
+  box(1.4, byD + 2.4, 0.32, byCX + byW / 2 + 0.5, byCY, 0, matConcreteDark, true, true);
+  // Low red-brick & hedge border wrapping the south/east edge of the depot
+  box(byW + 2.0, 0.85, 1.05, byCX, byCY - byD / 2 - 0.7, 0.2, matBrick);
+  box(0.85, byD + 1.4, 1.05, byCX + byW / 2 + 0.7, byCY, 0.2, matBrick);
+  box(byW, 1.5, 0.85, byCX, byCY - byD / 2 - 2.1, 0.16, matHedge);
+  // Crisp white painted parking bay dividers (2 neat rows of 6 coach bays!)
+  for (let i = 0; i < 7; i++) {
+    const py = -32.9 - i * 6.2;
+    box(11.4, 0.22, 0.04, -62, py, 0.15, matLine, false, false);
+    box(11.4, 0.22, 0.04, -34, py, 0.15, matLine, false, false);
+  }
+  // Wheel stops inside each bay
+  for (let i = 0; i < 6; i++) {
+    const py = -36 - i * 6.2;
+    box(0.32, 2.2, 0.18, -67.2, py, 0.16, matWhite, false, false);
+    box(0.32, 2.2, 0.18, -28.8, py, 0.16, matWhite, false, false);
+  }
+  // Center terminal driving lane dashed guide line
+  for (let py = -72; py <= -32; py += 6.2) box(0.28, 3.2, 0.04, -48, py, 0.15, matLine, false, false);
+  // Sleek cantilevered Passenger Waiting Shelter Canopy + Terminal Sign along north edge!
+  const matShelterSign = new T.MeshStandardMaterial({
+    map: tex.busTerminalSign, emissive: '#14b386', emissiveMap: tex.busTerminalSign, emissiveIntensity: 0.16, roughness: 0.35,
+  });
+  glow.push([matShelterSign, 1.45, 0.16]);
+  for (const px of [-66, -50, -34, -22]) box(0.32, 0.32, 4.1, px, -72.8, 0.16, matFrame);
+  box(49.2, 6.2, 0.42, -44, -72.2, 4.2, matConcrete);
+  box(49.6, 6.5, 0.22, -44, -72.2, 4.62, new T.MeshStandardMaterial({ color: '#0c7c54', roughness: 0.35 }));
+  const tSign = new T.Mesh(
+    new T.BoxGeometry(16, 1.45, 0.24),
+    [matFrame, matFrame, matFrame, matFrame, matShelterSign, matShelterSign],
+  );
+  tSign.position.copy(at(-44, -69.0, 5.15));
+  scene.add(tSign);
+  // Wooden waiting benches under the shelter
+  for (const bx of [-58, -44, -30]) {
+    box(4.4, 0.72, 0.14, bx, -73.0, 0.62, matWood);
+    box(0.14, 0.6, 0.48, bx - 1.8, -73.0, 0.16, matFrame);
+    box(0.14, 0.6, 0.48, bx + 1.8, -73.0, 0.16, matFrame);
+  }
+  // 4 tall terminal floodlight masts (glowing warmly at night!)
+  const matFlood = new T.MeshStandardMaterial({ color: '#fff8e2', emissive: '#ffdca0', emissiveIntensity: 0 });
+  glow.push([matFlood, 5.2, 0]);
+  for (const [fx, fy] of [[-78, -31], [-10, -31], [-78, -73], [-10, -73]]) {
+    const mp = new T.Mesh(new T.CylinderGeometry(0.12, 0.2, 11.2, 8), matFrame);
+    mp.position.copy(at(fx, fy, 5.6)); scene.add(mp);
+    box(2.2, 0.65, 0.42, fx, fy, 11.1, matFlood, false, false);
   }
 
   // Under-construction brick expansion wing (moved east for clean clearance)

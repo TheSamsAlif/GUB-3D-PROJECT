@@ -27,7 +27,7 @@ const VIEWS = {
   wingJ:   { name: 'Brick wing J/L', from: [46, 13, 4.2], to: [88, 12, 5.2], keep: true },
   steps:   { name: 'Marble steps',   from: [28, 12, 5.5], to: [72, 12, 4.8], keep: true },
   garden:  { name: 'Garden plaza',   from: [22, 62, 12], to: [44, 42, 2.2], near: 6 },
-  busyard: { name: 'Bus yard',       from: [-98, -20, 24], to: [-42, -52, 2.5] },
+  busyard: { name: 'Bus yard',       from: [-90, -18, 21], to: [-44, -56, 2.5] },
   topiary: { name: 'Topiary GUB',    from: [-26, 69, 10.5], to: [-26, 48, 0.5], near: 5 },
   gate:    { name: 'Main gate',      from: [-76, 166, 10.5], to: [-76, 132, 4.4] },
 };
@@ -285,21 +285,23 @@ $('bar').value = 0.80;
 const vehicles = [];
 const wheels = [];
 const matHeadlight = new T.MeshStandardMaterial({ color: '#fff8e2', emissive: '#ffefc2', emissiveIntensity: 0 });
-glow.push([matHeadlight, 4.5, 0.2]);
+const matTaillight = new T.MeshStandardMaterial({ color: '#d92820', emissive: '#ff2b20', emissiveIntensity: 0 });
+glow.push([matHeadlight, 4.5, 0.2], [matTaillight, 3.6, 0.18]);
 
 function buildVehicles() {
   const matGlassCar = new T.MeshStandardMaterial({ color: '#141f22', roughness: 0.1, metalness: 0.45 });
   const matWheel = new T.MeshStandardMaterial({ color: '#191a1c', roughness: 0.9 });
-  const matRim = new T.MeshStandardMaterial({ color: '#b8bcb8', roughness: 0.4, metalness: 0.6 });
-  const matBusSide = new T.MeshStandardMaterial({ map: tex.busSide, roughness: 0.32, metalness: 0.1 });
-  const matBusFront = new T.MeshStandardMaterial({ map: tex.busFront, roughness: 0.3 });
-  const matBusGreen = new T.MeshStandardMaterial({ color: '#0c8b43', roughness: 0.35 });
-  const matBusWhite = new T.MeshStandardMaterial({ color: '#f0f3f0', roughness: 0.4 });
+  const matRim = new T.MeshStandardMaterial({ color: '#cfd3cf', roughness: 0.35, metalness: 0.72 });
+  const matBusSide = new T.MeshStandardMaterial({ map: tex.busSide, roughness: 0.26, metalness: 0.15 });
+  const matBusFront = new T.MeshStandardMaterial({ map: tex.busFront, roughness: 0.26 });
+  const matBusRear = new T.MeshStandardMaterial({ map: tex.busRear, roughness: 0.28 });
+  const matBusGreen = new T.MeshStandardMaterial({ color: '#0c8b43', roughness: 0.3 });
+  const matBusWhite = new T.MeshStandardMaterial({ color: '#f2f4f2', roughness: 0.34 });
 
   const makeWheel = () => {
     const wg = new T.Group();
     const tire = new T.Mesh(new T.CylinderGeometry(0.46, 0.46, 0.34, 12).rotateX(Math.PI / 2), matWheel);
-    const rim = new T.Mesh(new T.CylinderGeometry(0.24, 0.24, 0.36, 8).rotateX(Math.PI / 2), matRim);
+    const rim = new T.Mesh(new T.CylinderGeometry(0.25, 0.25, 0.36, 8).rotateX(Math.PI / 2), matRim);
     wg.add(tire, rim);
     return wg;
   };
@@ -307,21 +309,36 @@ function buildVehicles() {
   const makeBus = (moving = false) => {
     const g = new T.Group();
     const body = new T.Mesh(
-      new T.BoxGeometry(9.6, 2.55, 2.55),
-      [matBusFront, matBusGreen, matBusWhite, matBusGreen, matBusSide, matBusSide],
+      new T.BoxGeometry(9.6, 2.58, 2.55),
+      [matBusFront, matBusRear, matBusWhite, matBusGreen, matBusSide, matBusSide],
     );
     body.position.y = 1.68;
     body.castShadow = true;
-    // 3 rooftop AC/vent pods (matches UIU-3D detail)
+    // Lower skirt & front/rear chrome bumpers
+    const bumperF = new T.Mesh(new T.BoxGeometry(0.18, 0.34, 2.58), matBusGreen);
+    bumperF.position.set(4.84, 0.56, 0);
+    const bumperR = new T.Mesh(new T.BoxGeometry(0.18, 0.34, 2.58), matBusGreen);
+    bumperR.position.set(-4.84, 0.56, 0);
+    // Iconic green curved coach side-view mirrors ("ear mirrors" from real GUB bus photos!)
+    for (const sgn of [-1, 1]) {
+      const arm = new T.Mesh(new T.BoxGeometry(0.48, 0.10, 0.26), matBusGreen);
+      arm.position.set(4.78, 2.38, sgn * 1.42);
+      const mirror = new T.Mesh(new T.BoxGeometry(0.14, 0.42, 0.16), matWheel);
+      mirror.position.set(4.92, 2.15, sgn * 1.52);
+      g.add(arm, mirror);
+    }
+    // 3 rooftop AC/vent pods
     for (const px of [-2.4, 0.4, 3.0]) {
-      const pod = new T.Mesh(new T.BoxGeometry(1.4, 0.26, 1.35), matBusWhite);
-      pod.position.set(px, 3.08, 0);
+      const pod = new T.Mesh(new T.BoxGeometry(1.5, 0.28, 1.38), matBusWhite);
+      pod.position.set(px, 3.09, 0);
       g.add(pod);
     }
-    // Glowing headlights at front (+x)
-    const hl1 = new T.Mesh(new T.BoxGeometry(0.08, 0.22, 0.42), matHeadlight); hl1.position.set(4.82, 0.92, -0.82);
+    // Glowing headlights (front +x) & taillights (rear -x)
+    const hl1 = new T.Mesh(new T.BoxGeometry(0.08, 0.22, 0.44), matHeadlight); hl1.position.set(4.82, 0.92, -0.82);
     const hl2 = hl1.clone(); hl2.position.z = 0.82;
-    g.add(body, hl1, hl2);
+    const tl1 = new T.Mesh(new T.BoxGeometry(0.08, 0.32, 0.30), matTaillight); tl1.position.set(-4.82, 0.92, -0.94);
+    const tl2 = tl1.clone(); tl2.position.z = 0.94;
+    g.add(body, bumperF, bumperR, hl1, hl2, tl1, tl2);
     for (const wx of [-3.1, 3.1]) for (const wz of [-1.25, 1.25]) {
       const w = makeWheel(); w.position.set(wx, 0.46, wz); g.add(w);
       if (moving) wheels.push(w);
@@ -568,6 +585,9 @@ function addHalos() {
   put(49, -32, 3.8, 16, 10, '#ffcb80', 0.38);
   put(-76, 138.45, 7.65, 24, 6.2, '#1de0a8', 0.44, Math.PI);
   put(-76, 134, 3.8, 16, 10, '#ffd496', 0.36);
+  put(-44, -69, 5.15, 22, 6, '#1de0a8', 0.36, Math.PI);
+  put(-44, -52, 6.0, 56, 36, '#ffe0a8', 0.22);
+  for (const [fx, fy] of [[-78, -31], [-10, -31], [-78, -73], [-10, -73]]) put(fx, fy, 11.2, 10, 10, '#fff0c8', 0.55);
   for (const [x, y] of campus.lampPositions) spot(x, y, 22);
   for (let x = -38; x <= 38; x += 12.5) spot(x, 22, 14);
   spot(49, -32, 18);

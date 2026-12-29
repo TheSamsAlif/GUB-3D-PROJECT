@@ -457,6 +457,33 @@ export function createTextures(aniso = 8) {
   busFront.colorSpace = T.SRGBColorSpace;
   busFront.anisotropy = aniso;
 
+  // Bus rear panel texture (dark window, GREEN UNIVERSITY, vents, taillights)
+  const [brC, brX] = makeCanvas(256, 256);
+  {
+    brX.fillStyle = '#0c8b43';
+    brX.fillRect(0, 0, 256, 256);
+    brX.fillStyle = '#f2f5f2';
+    brX.fillRect(0, 0, 256, 24);
+    brX.fillStyle = '#152224';
+    brX.fillRect(22, 34, 212, 82);
+    brX.fillStyle = '#ffffff';
+    brX.font = '700 20px "Hanken Grotesk", Arial, sans-serif';
+    brX.textAlign = 'center';
+    brX.fillText('GREEN UNIVERSITY', 128, 146);
+    brX.fillStyle = '#096632';
+    for (let y = 166; y <= 200; y += 8) brX.fillRect(62, y, 132, 4);
+    // taillights
+    brX.fillStyle = '#d92820';
+    brX.fillRect(16, 184, 30, 34);
+    brX.fillRect(210, 184, 30, 34);
+  }
+  const busRear = new T.CanvasTexture(brC);
+  busRear.colorSpace = T.SRGBColorSpace;
+  busRear.anisotropy = aniso;
+
+  // Bus Terminal sign texture
+  const busTerminalSign = signTex(768, 128, 'GUB TRANSPORT TERMINAL', '#0c7c54', '#ffffff', '700 44px "Hanken Grotesk", Arial, sans-serif');
+
   // Red brick with crisp white mortar (Shaheed Minar base)
   const [smC, smx] = makeCanvas(256, 128);
   {
@@ -575,7 +602,7 @@ export function createTextures(aniso = 8) {
     brick, brickBump, jali, concrete, concreteBump,
     grass, pavers, marble, asphalt, soil,
     roofSignLong, roofSignShort, plaqueJ, plaqueL, plaqueG, plaqueLib, plaqueCafe, gateBanner,
-    sideBillboard, busSide, busFront, redBrickWhiteMortar, wallMap, bdFlag,
+    sideBillboard, busSide, busFront, busRear, busTerminalSign, redBrickWhiteMortar, wallMap, bdFlag,
     glow, shadowBlob,
   };
 }
